@@ -27,7 +27,7 @@ code { background: #e2dccf; padding: 1px 6px; border-radius: 4px; }
 .chip.soon { color: #8a8478; border-style: dashed; background: transparent; }
 
 /* панель управления */
-.toolbar { position: sticky; top: 0; z-index: 50; background: rgba(250,248,244,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); margin-top: 24px; }
+.toolbar { position: static; background: #faf8f4; border-block: 1px solid var(--line); margin-top: 24px; }   /* не липкая: ничего не перекрывает */
 .toolbar .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; padding-top: 10px; padding-bottom: 10px; font-size: 13px; }
 .toolbar .grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .toolbar .grp > span { font-weight: 600; margin-right: 4px; }
@@ -74,3 +74,5 @@ code { background: #e2dccf; padding: 1px 6px; border-radius: 4px; }
 }
 
 .cols2 > *, .spec > *, .stage > * { min-width: 0; }
+
+.family { scroll-margin-top: 12px; } .variant { scroll-margin-top: 12px; }

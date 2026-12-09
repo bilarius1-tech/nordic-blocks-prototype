@@ -18,7 +18,7 @@
       b.onclick = function () { setBg(v, o[0]); };
       bar.appendChild(b);
     });
-    v.querySelector("header").appendChild(bar);
+    if (!v.classList.contains("entity")) v.querySelector("header").appendChild(bar);
   });
 
   function setBg(v, val) {
@@ -28,6 +28,7 @@
 
   // 3. Глобальная панель
   var tb = document.querySelector("#bgGlobal");
+  if (!tb) { document.addEventListener("submit", function (e) { e.preventDefault(); }); return; }
   BG.forEach(function (o) {
     var b = document.createElement("button"); b.type = "button"; b.className = "seg"; b.textContent = o[1]; b.dataset.v = o[0];
     b.setAttribute("aria-pressed", o[0] === "default" ? "true" : "false");
