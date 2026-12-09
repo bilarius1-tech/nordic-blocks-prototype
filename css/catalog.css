@@ -76,3 +76,24 @@ code { background: #e2dccf; padding: 1px 6px; border-radius: 4px; }
 .cols2 > *, .spec > *, .stage > * { min-width: 0; }
 
 .family { scroll-margin-top: 12px; } .variant { scroll-margin-top: 12px; }
+
+/* Оглавление */
+.toc { padding-top: 32px; }
+.toc h2 { margin: 0 0 14px; font-size: 22px; }
+.toc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.toc-cols > div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.toc h3 { margin: 0 0 10px; font-size: 16px; }
+.toc-list { margin: 0; padding-left: 22px; }
+.toc-list li { margin: 0 0 8px; font-size: 14px; }
+.toc-fam { font-weight: 600; color: var(--ink); text-decoration: none; }
+.toc-fam:hover { text-decoration: underline; }
+.toc-list code { color: var(--muted); font-size: 12px; }
+.toc-views { display: block; color: var(--muted); }
+.toc-views a { color: var(--accent); text-decoration: none; }
+.toc-views a:hover { text-decoration: underline; }
+.toc-views a + a::before { content: " · "; color: var(--muted); }
+.toc-proposed li b { font-weight: 600; }
+.toc-note { display: block; color: var(--muted); font-size: 13px; }
+.toc-links { margin: 12px 0 0; font-size: 14px; }
+.toc-links a { color: var(--accent); }
+@media (max-width: 900px) { .toc-cols { grid-template-columns: 1fr; } }

@@ -511,6 +511,34 @@ HEAD = lambda title: f'''<!doctype html>
 </head><body>
 {SYMBOLS}'''
 
+# Оглавление: существующие семейства с видами и предлагаемые новые блоки
+PROPOSED = [
+ ("video", "Видео", "Один ролик или несколько: с YouTube, VK Видео, Rutube или файлом. Сейчас видео есть только как вид в отзывах."),
+ ("steps", "Этапы работы", "«Как получить помощь», «Как стать волонтёром»: шаги с номерами. Похоже на «О нас · история по годам», но шаги, а не годы."),
+ ("text", "Текст", "Простой текстовый блок для внутренних страниц: абзацы, список, цитата, ссылки."),
+ ("heading", "Заголовок и подзаголовок", "Заголовок раздела отдельно, чтобы ставить его перед текстом, списком или кнопками на внутренних страницах."),
+ ("buttons", "Кнопки", "Ряд кнопок без текста вокруг: одна или несколько, в ряд или столбиком."),
+ ("slider", "Слайдер", "Слайды с фото, текстом и кнопкой, стрелки и точки. В галерее есть только горизонтальная лента фото."),
+ ("divider", "Разделитель", "Линия, линия с подписью или пустой отступ между блоками. Сущность «разделитель» есть, отдельного блока нет."),
+ ("partners", "Партнёры", "Логотипы партнёров и спонсоров в ряд или сеткой. Для НКО это почти обязательный блок."),
+ ("map", "Контакты с картой", "Адрес, часы работы и карта. Так в каталоге появится сущность «встраиваемый элемент», которая пока не используется."),
+]
+
+def toc_html():
+    items = []
+    for i, (fid, t, sub, vs) in enumerate(FAMS, 1):
+        links = "".join('<a href="#' + v.split('id="')[1].split('"')[0] + '">' + v.split("<h3>")[1].split("</h3>")[0].split(" · ", 1)[-1] + "</a>" for v in vs)
+        items.append(f'<li><a class="toc-fam" href="#{fid}">{t}</a> <code>{fid}</code><span class="toc-views">{links}</span></li>')
+    prop = "".join(f'<li><b>{t}</b> <code>{fid}</code><span class="toc-note">{note}</span></li>' for fid, t, note in PROPOSED)
+    return (
+        '<div class="wrap toc" id="toc">\n<h2>Оглавление</h2>\n<div class="toc-cols">\n'
+        f'<div><h3>Блоки в каталоге: {nfam} семейств, {nvar} видов</h3><ol class="toc-list">{"".join(items)}</ol>\n'
+        '<p class="toc-links"><a href="entities.html">Сущности: из чего собраны блоки</a></p></div>\n'
+        f'<div><h3>Предлагаемые блоки: ещё не сделаны</h3><ol class="toc-list toc-proposed" start="{nfam + 1}">{prop}</ol>\n'
+        '<p class="toc-note">После новых блоков соберём 5–6 стартовых шаблонов для НКО.</p></div>\n'
+        '</div></div>\n\n'
+    )
+
 index = f'''{HEAD("Nordic Builder · каталог блоков")}
 <div class="top"><div class="wrap">
 <span class="tag">Прототип · часть 2</span>
@@ -519,6 +547,7 @@ index = f'''{HEAD("Nordic Builder · каталог блоков")}
 <p class="topnav"><a class="btn-top on" href="index.html">Каталог блоков ({nfam} семейств, {nvar} видов)</a><a class="btn-top" href="entities.html">Сущности: из чего собраны блоки →</a></p>
 </div></div>
 
+{toc_html()}
 <div class="wrap intro">
 <h2>Как устроен каталог</h2>
 <ol class="chain chain--6">
