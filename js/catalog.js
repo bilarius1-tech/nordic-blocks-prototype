@@ -18,7 +18,7 @@
       b.onclick = function () { setBg(v, o[0]); };
       bar.appendChild(b);
     });
-    if (!v.classList.contains("entity")) v.querySelector("header").appendChild(bar);
+    if (!v.classList.contains("entity") && !v.classList.contains("tpl")) v.querySelector("header").appendChild(bar);
   });
 
   function setBg(v, val) {

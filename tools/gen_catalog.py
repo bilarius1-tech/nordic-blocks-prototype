@@ -65,7 +65,9 @@ def spec(family, comp, fields, changes, mobile, data):
 <dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{esc(json.dumps(data,ensure_ascii=False,indent=2))}</pre></details></dd>
 </dl></div>'''
 
+BLOCKS = {}
 def variant(vid, family_title, family, comp, title, spec_html, block):
+    BLOCKS[(family, comp)] = block
     return f'''
 <article class="variant" id="{vid}" data-family="{family}" data-composition="{comp}">
   <header><h3>{title}</h3><code>{family} / {comp}</code></header>
@@ -341,6 +343,151 @@ footer_vs=[
    f'<div class="ftr-min">{LOGO}<nav class="nav"><a href="#">О нас</a><a href="#">Документы</a><a href="#">Контакты</a><a href="#">Политика конфиденциальности</a></nav><small>© 2026 АНО «Опора рядом» · ИНН 0000000000</small></div>',"s"),
 ]
 
+
+# =====================================================================
+# Часть 3: видео, этапы, текст, заголовок, кнопки, слайдер, разделитель, партнёры, карта
+# =====================================================================
+ents("video","single",["video","text","image"],"1 колонка по центру, max 880; заголовок над роликом")
+ents("video","with-text",["video","text","button"],"2 колонки 1,3 : 1; ролик слева, текст справа")
+ents("video","grid",["video","text","image","container"],"сетка 3 колонки, под роликом название и длительность")
+ents("steps","horizontal",["text","badge","divider","button"],"ряд из 3–5 шагов, номера соединены линией")
+ents("steps","vertical",["text","badge","divider","button"],"2 колонки 1 : 1,4; слева заголовок, справа столбец шагов с линией")
+ents("text","one-column",["text","list","button"],"1 колонка, ширина строки до 720 px")
+ents("text","two-columns",["text","list","button"],"текст в 2 колонки газетного типа, gap 48")
+ents("heading","title",["text"],"1 колонка, выравнивание влево или по центру")
+ents("heading","title-subtitle",["text"],"1 колонка, max 720: надпись, заголовок, подзаголовок")
+ents("buttons","row",["button"],"группа: строка с переносом, gap 12")
+ents("buttons","stack",["button"],"группа: стопка по центру, ширина до 380 px")
+ents("slider","full",["image","text","button","icon"],"слайд на всю ширину контейнера, текст поверх фото; стрелки по бокам, точки снизу")
+ents("slider","split",["image","text","button","icon","container"],"слайд = 2 колонки 1,2 : 1 (фото и текст); стрелки и точки под слайдом")
+ents("divider","line",["divider"],"линия на ширину контейнера, отступ секции S")
+ents("divider","line-label",["divider","text"],"строка: линия · подпись · линия")
+ents("divider","space",[],"пустая секция заданной высоты, без содержимого")
+ents("partners","row",["image","text"],"строка логотипов с переносом, по центру")
+ents("partners","grid",["image","text","container","button"],"сетка 4 колонки карточек: логотип, название, роль")
+ents("map","side",["embed","text","list","icon","button"],"2 колонки 1 : 1,3; слева контакты, справа карта")
+ents("map","full-map",["embed","text","list","icon","container","button"],"карта на всю ширину, поверх неё карточка контактов слева")
+
+def play(): return f'<span class="video__play">{icon("play")}</span>'
+def vthumb(n, src, dur, alt="Обложка видео"):
+    return f'<div class="video"><img src="assets/ph-{n}.svg" alt="{alt}">{play()}<span class="video__src">{src} · {dur}</span></div>'
+
+# ---------------- VIDEO ----------------
+video_fields=[("title, intro","заголовок и вступление (необязательно)"),
+ ("video {provider, url, poster, title, duration}","ролик: <code>provider</code> = youtube | vk | rutube | file; <code>url</code> — ссылка на ролик или файл .mp4; <code>poster</code> — обложка"),
+ ("videos[] {provider, url, poster, title, duration}","несколько роликов (<code>grid</code>); в остальных видах показывается только <code>videos[0]</code> или <code>video</code>"),
+ ("text, button {label, href}","текст и кнопка рядом с роликом (<code>with-text</code>)"),
+ ("caption","подпись под роликом (<code>single</code>)"),
+ ("load","плеер грузится только по клику на обложку и после согласия на сторонние сервисы")]
+vdata={"title":"Один день в «Опоре рядом»","video":{"provider":"youtube","url":"https://youtube.com/watch?v=…","poster":"assets/ph-2.svg","title":"Один день в «Опоре рядом»","duration":"3:42"},"caption":"…"}
+video_vs=[
+ mk("video","single","Видео · один ролик",video_fields,"базовый вид: заголовок по центру, крупная обложка с кнопкой play, подпись. <code>videos[]</code>, <code>text</code> и <code>button</code> скрыты.","обложка на всю ширину 16 : 9, кнопка play меньше, подпись под ней.",vdata,"color",2,
+   '<div class="section-head section-head--center"><p class="eyebrow">Видео</p><h2>Один день в «Опоре рядом»</h2><p class="lead">Три минуты о том, как устроена помощь: от звонка на горячую линию до занятия с детьми.</p></div>'
+   f'<div class="vid-one">{vthumb(2,"YouTube","3:42")}<p class="vid-cap">Снято волонтёрами в октябре 2026 года. Есть субтитры.</p></div>'),
+ mk("video","with-text","Видео · ролик и текст",video_fields,"ролик слева, справа заголовок, текст и кнопка. Подпись скрыта.","ролик сверху, текст и кнопка под ним; кнопка на всю ширину.",dict(vdata,text="…",button={"label":"Стать волонтёром","href":"#volunteer"},video=dict(vdata["video"],provider="vk")),"transparent",3,
+   f'<div class="vid-split">{vthumb(3,"VK Видео","2:15")}<div><p class="eyebrow">Видео</p><h2>Как проходит смена волонтёра</h2><p class="lead" style="margin-top:14px">Аня и Павел показывают обычный вечер в пункте помощи: приём вещей, сборка наборов, звонки семьям.</p><div class="btns"><a class="btn btn--primary" href="#">Стать волонтёром</a></div></div></div>'),
+ mk("video","grid","Видео · несколько роликов",video_fields,"показывается список <code>videos[]</code>: сетка обложек с названием и длительностью. <code>video</code>, <code>text</code> и подпись скрыты.","одна колонка, обложки друг под другом.",{"title":"Видео о нашей работе","videos":[{"provider":"rutube","url":"https://rutube.ru/video/…","poster":"assets/ph-1.svg","title":"Сбор школьных наборов","duration":"1:58"},{"provider":"file","url":"/media/report.mp4","title":"…"}]},"photo",1,
+   '<div class="section-head"><p class="eyebrow">Видео</p><h2>Видео о нашей работе</h2></div><div class="vid-grid">'
+   + "".join(f'<div class="vid-item">{vthumb(n,s,d)}<h3>{t}</h3></div>' for n,s,d,t in [(1,"Rutube","1:58","Сбор школьных наборов"),(2,"YouTube","4:10","Отчёт за год за четыре минуты"),(3,"Файл","0:45","Приглашение на субботник")]) + '</div>'),
+]
+
+# ---------------- STEPS ----------------
+steps_fields=[("title, intro","заголовок и вступление"),("steps[] {title, text}","3–5 шагов; номер ставится сам по порядку"),("steps[].note","мелкая пометка: срок, документ (необязательно)"),("button {label, href}","кнопка после шагов (необязательно)"),("numbering","цифры / точки (настройка вида, по умолч. цифры)")]
+st=[("Оставьте заявку","Позвоните или заполните форму на сайте. Это займёт пять минут.","сегодня"),("Короткий разговор","Координатор перезвонит и уточнит, что нужно семье.","1–2 дня"),("Встреча в пункте помощи","Придите с паспортом. Справки о доходах не нужны.","по записи"),("Помощь и сопровождение","Продукты, вещи, консультации. Мы остаёмся на связи.","до 6 месяцев")]
+sth="".join(f'<li><span class="step-n">{i}</span><h3>{t}</h3><p>{d}</p><small>{n}</small></li>' for i,(t,d,n) in enumerate(st,1))
+stdata={"title":"Как получить помощь","steps":[{"title":st[0][0],"text":"…","note":st[0][2]},"…"],"button":{"label":"Оставить заявку","href":"#form"}}
+steps_vs=[
+ mk("steps","horizontal","Этапы работы · шаги в ряд",steps_fields,"базовый вид: шаги в строку, номера соединены линией, текст под номером.","шаги друг под другом, линия идёт вертикально слева.",stdata,"color",1,
+   f'<div class="section-head"><p class="eyebrow">Как это работает</p><h2>Как получить помощь</h2><p class="lead">Четыре шага от заявки до поддержки. Всё бесплатно.</p></div><ol class="steps-h">{sth}</ol><div class="btns"><a class="btn btn--primary" href="#">Оставить заявку</a></div>'),
+ mk("steps","vertical","Этапы работы · вертикальный список",steps_fields,"заголовок, вступление и кнопка уходят в левую колонку; шаги столбцом справа, линия вертикальная. Поля те же.","заголовок сверху, шаги под ним, кнопка в конце.",dict(stdata,title="Как стать волонтёром"),"gradient",2,
+   '<div class="steps-v-wrap"><div><p class="eyebrow">Волонтёрам</p><h2>Как стать волонтёром</h2><p class="lead" style="margin-top:14px">От анкеты до первой смены проходит около двух недель.</p><div class="btns"><a class="btn btn--primary" href="#">Заполнить анкету</a></div></div><ol class="steps-v">'
+   + "".join(f'<li><span class="step-n">{i}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i,(t,d) in enumerate([("Анкета","Пять вопросов о вас и о том, сколько времени готовы уделять."),("Знакомство","Встреча с координатором: расскажем о задачах и правилах."),("Обучение","Три вечера: безопасность, общение с семьями, работа на складе."),("Первая смена","Выходите вместе с опытным волонтёром-наставником.")],1)) + '</ol></div>'),
+]
+
+# ---------------- TEXT ----------------
+text_fields=[("content","форматированный текст: абзацы, подзаголовки h3, списки, цитата, ссылки, жирный и курсив"),("lead","первый абзац крупнее (необязательно)"),("link {label, href}","ссылка в конце, например «Скачать положение» (необязательно)"),("width","ширина строки: узкая 720 / широкая (только <code>one-column</code>)")]
+TXT_BODY='''<p class="txt__lead">Программа «Опора рядом» работает с 2014 года. Мы помогаем семьям с детьми, которые оказались в трудной ситуации: после потери работы, болезни или переезда.</p>
+<p>Помощь бесплатная и адресная. Координатор знакомится с семьёй, вместе составляем план на три–шесть месяцев и регулярно проверяем, что получилось. Подробнее об условиях — в <a class="link" href="#">положении о программе</a>.</p>
+<h3>Что входит в программу</h3>
+<ul><li>продуктовые наборы и бытовая химия раз в две недели;</li><li>консультации юриста и психолога;</li><li>помощь детям с учёбой и бесплатные кружки.</li></ul>
+<blockquote>«Нам важно не просто выдать пакет с продуктами, а помочь семье снова стоять на ногах».<small>Анна Ветрова, руководитель</small></blockquote>
+<p>Если вы хотите поддержать программу, загляните в раздел <a class="link" href="#">«Как помочь»</a>.</p>'''
+tdata={"content":"<p>…</p><h3>…</h3><ul>…</ul><blockquote>…</blockquote>","lead":True,"link":{"label":"Положение о программе","href":"/docs/program.pdf"},"width":"narrow"}
+text_vs=[
+ mk("text","one-column","Текст · одна колонка",text_fields,"базовый вид: одна колонка, удобная ширина строки (до 720 px).","та же колонка на всю ширину, размер текста 16 px.",tdata,"transparent",1,
+   f'<div class="txt">{TXT_BODY}</div>'),
+ mk("text","two-columns","Текст · две колонки",text_fields,"тот же <code>content</code> делится на две колонки (как в газете). Настройка <code>width</code> скрыта.","одна колонка.",dict(tdata,width=None),"color",1,
+   f'<div class="txt txt--cols">{TXT_BODY}</div>'),
+]
+
+# ---------------- HEADING ----------------
+hd_fields=[("eyebrow","надпись над заголовком (необязательно, только <code>title-subtitle</code>)"),("title","заголовок"),("subtitle","подзаголовок (<code>title-subtitle</code>)"),("level","h1 / h2 / h3 для SEO; размер берётся из шкалы"),("align","влево / по центру")]
+heading_vs=[
+ mk("heading","title","Заголовок · только заголовок",hd_fields,"виден только <code>title</code>; <code>eyebrow</code> и <code>subtitle</code> остаются в данных и скрыты в инспекторе.","размер h2 26 px, выравнивание сохраняется.",{"title":"Наши программы","level":"h2","align":"left","subtitle":"…"},"transparent",1,
+   '<div class="hd"><h2>Наши программы</h2></div>',"s"),
+ mk("heading","title-subtitle","Заголовок · заголовок и подзаголовок",hd_fields,"появляются надпись и подзаголовок; выравнивание по центру по умолчанию.","та же центровка, подзаголовок 16 px.",{"eyebrow":"Программы","title":"Помогаем там, где трудно","subtitle":"…","level":"h1","align":"center"},"color",1,
+   '<div class="hd hd--center"><p class="eyebrow">Программы</p><h1>Помогаем там, где трудно</h1><p class="lead">Пять направлений работы. Все программы бесплатны для семей и финансируются за счёт пожертвований и грантов.</p></div>',"m"),
+]
+
+# ---------------- BUTTONS ----------------
+bt_fields=[("buttons[] {label, href, style}","1–4 кнопки; <code>style</code> = primary | secondary | link"),("align","влево / по центру / вправо"),("fullWidthMobile","кнопки на всю ширину на телефоне (по умолч. вкл)")]
+BTNS='<a class="btn btn--primary" href="#">Пожертвовать</a><a class="btn btn--ghost" href="#">Стать волонтёром</a><a class="btn btn--link" href="#">Отчёты и документы →</a>'
+buttons_vs=[
+ mk("buttons","row","Кнопки · в ряд",bt_fields,"кнопки в строку с переносом; <code>align</code> работает по горизонтали.","кнопки друг под другом на всю ширину.",{"buttons":[{"label":"Пожертвовать","href":"#donate","style":"primary"},{"label":"Стать волонтёром","href":"#volunteer","style":"secondary"},{"label":"Отчёты и документы","href":"#docs","style":"link"}],"align":"center"},"color",1,
+   f'<div class="btn-row">{BTNS}</div>',"s"),
+ mk("buttons","stack","Кнопки · столбиком",bt_fields,"кнопки одинаковой ширины друг под другом, блок по центру. Подходит для «куда пойти дальше».","то же, на всю ширину.",{"buttons":["…"],"align":"center"},"gradient",2,
+   f'<div class="btn-stack">{BTNS}</div>',"s"),
+]
+
+# ---------------- SLIDER ----------------
+sl_fields=[("slides[] {image, eyebrow, title, text, button}","2–6 слайдов; у каждого своё фото, текст и кнопка"),("autoplay","листать сами, интервал в секундах (по умолч. выкл)"),("arrows, dots","показывать стрелки и точки"),("height","высота слайда: S / M / L (<code>full</code>)")]
+ARR=f'<span class="sld__arrow sld__arrow--prev" aria-label="Назад">{icon("arrow")}</span><span class="sld__arrow" aria-label="Вперёд">{icon("arrow")}</span>'
+sdata={"slides":[{"image":{"src":"assets/ph-3.svg","alt":"…"},"eyebrow":"Сбор до 25 декабря","title":"Новогодние подарки для 300 детей","text":"…","button":{"label":"Помочь сбору","href":"#donate"}},"…"],"autoplay":False,"arrows":True,"dots":True}
+slider_vs=[
+ mk("slider","full","Слайдер · на всю ширину",sl_fields,"базовый вид: фото слайда заполняет блок, текст и кнопка поверх фото с затемнением; стрелки по бокам, точки снизу.","высота меньше, стрелки скрыты (листается пальцем), точки остаются.",dict(sdata,height="M"),"transparent",3,
+   f'<div class="sld sld--full"><div class="sld__slide"><img src="assets/ph-3.svg" alt="Фото-заглушка слайда"><div class="sld__text"><span class="badge badge--warm">Сбор до 25 декабря</span><h2>Новогодние подарки для 300 детей</h2><p>Собираем на сладкие подарки и билеты на ёлку. Уже собрано 64 %.</p><a class="btn btn--primary" href="#">Помочь сбору</a></div></div>{ARR}<div class="dots"><i class="on"></i><i></i><i></i></div></div>'),
+ mk("slider","split","Слайдер · фото и текст рядом",sl_fields,"слайд делится на две колонки: фото слева, текст справа на карточке. Стрелки, точки и счётчик под слайдом. Поле <code>height</code> скрыто. В отличие от <code>gallery / slider</code> здесь каждый слайд — история с текстом и кнопкой, а не просто фото.","фото сверху, текст под ним, стрелки и точки внизу.",sdata,"color",1,
+   f'<div class="sld sld--split"><div class="sld__slide"><img src="assets/ph-1.svg" alt="Фото-заглушка слайда"><div class="sld__text card"><p class="eyebrow">История семьи · 1 из 3</p><h2>«Теперь у сына есть свой стол для уроков»</h2><p>Семья Ивановых переехала в наш город весной. Мы помогли с вещами, мебелью и записью в школу.</p><a class="btn btn--ghost" href="#">Читать историю</a></div></div><div class="sld__bar"><div class="dots"><i class="on"></i><i></i><i></i></div><span class="sld__count">1 / 3</span>{ARR}</div></div>'),
+]
+
+# ---------------- DIVIDER ----------------
+dv_fields=[("label","подпись на линии (<code>line-label</code>)"),("style","сплошная / пунктир / точки (<code>line</code>, <code>line-label</code>)"),("width","ширина линии: контейнер / 50 % / короткая"),("height","высота отступа: S 32 / M 64 / L 96 px (<code>space</code>; в остальных видах — отступ секции)")]
+divider_vs=[
+ mk("divider","line","Разделитель · линия",dv_fields,"тонкая линия на ширину контейнера.","без изменений, отступы × 0,65.",{"style":"solid","width":"container"},"transparent",1,
+   '<hr class="divider">',"s"),
+ mk("divider","line-label","Разделитель · линия с подписью",dv_fields,"по центру линии появляется подпись <code>label</code>.","подпись переносится, линии укорачиваются.",{"label":"Наши партнёры","style":"solid"},"transparent",1,
+   '<div class="dv-label"><span>Наши партнёры</span></div>',"s"),
+ mk("divider","space","Разделитель · пустой отступ",dv_fields,"содержимого нет, только высота <code>height</code>. Подпись и стиль скрыты. Пунктирная рамка видна только в редакторе.","высота × 0,65.",{"height":"M"},"transparent",1,
+   '<div class="dv-space"><span>пустой отступ 64 px · рамка только в редакторе</span></div>',"s"),
+]
+
+# ---------------- PARTNERS ----------------
+pt_fields=[("title, intro","заголовок секции (необязательно)"),("items[] {logo, name, role, href}","4–12 партнёров; <code>role</code> — «генеральный партнёр», «грант» и т. п."),("grayscale","логотипы в сером, цвет при наведении (только <code>row</code>)"),("button {label, href}","«Стать партнёром» (необязательно)")]
+PN=[("Партнёр 1","генеральный партнёр"),("Партнёр 2","грант на программу"),("Партнёр 3","информационный партнёр"),("Партнёр 4","помощь продуктами"),("Партнёр 5","помещение"),("Партнёр 6","юридическая поддержка"),("Партнёр 7","волонтёры компании"),("Партнёр 8","печать материалов")]
+def plogo(i, name): return f'<span class="plogo"><i class="plogo__mark m{i%4}"></i><b>{name}</b></span>'
+partners_vs=[
+ mk("partners","row","Партнёры · логотипы в ряд",pt_fields,"одна строка логотипов по центру, без подписей; роли скрыты.","логотипы в две колонки.",{"title":"Нас поддерживают","items":[{"logo":"assets/logo-1.svg","name":"Партнёр 1","href":"#"}],"grayscale":True},"color",1,
+   '<div class="section-head section-head--center"><p class="eyebrow">Партнёры</p><h2>Нас поддерживают</h2></div><div class="logos">' + "".join(plogo(i,n) for i,(n,_) in enumerate(PN[:6])) + '</div>'),
+ mk("partners","grid","Партнёры · сетка с подписями",pt_fields,"карточки сеткой: логотип, название, роль; внизу кнопка «Стать партнёром». <code>grayscale</code> не используется.","две колонки карточек, кнопка на всю ширину.",{"title":"Партнёры и спонсоры","items":[{"logo":"assets/logo-1.svg","name":"Партнёр 1","role":"генеральный партнёр"}],"button":{"label":"Стать партнёром","href":"#contacts"}},"transparent",1,
+   '<div class="section-head"><p class="eyebrow">Партнёры</p><h2>Партнёры и спонсоры</h2><p class="lead">Компании и фонды, которые помогают деньгами, помещением и временем сотрудников.</p></div><div class="partner-grid">' + "".join(f'<div class="card">{plogo(i,"Логотип")}<h3>{n}</h3><p>{r}</p></div>' for i,(n,r) in enumerate(PN)) + '</div><div class="btns"><a class="btn btn--ghost" href="#">Стать партнёром</a></div>'),
+]
+
+# ---------------- MAP ----------------
+mp_fields=[("title","заголовок"),("address","адрес"),("hours[] {days, time}","часы работы"),("contacts[] {label, value, href}","телефон, email"),("howToGet","как добраться (необязательно)"),("map {provider, url, lat, lng, zoom}","карта — сущность «встраиваемый элемент»: Яндекс Карты, 2ГИС или OpenStreetMap; грузится после согласия"),("routeButton {label, href}","«Построить маршрут» (необязательно)")]
+def mapbox(cls=""):
+    return f'<div class="map-embed {cls}"><span class="map-road r1"></span><span class="map-road r2"></span><span class="map-road r3"></span><span class="map-pin">{sym("pin")}</span><div class="map-note">Карта-заглушка. Настоящая карта загрузится после согласия на сторонние сервисы.</div></div>'
+MAP_INFO=f'''<ul class="contact-list map-list"><li>{sym("pin")}<div><small>Адрес</small>г. Пример, ул. Образцовая, 1, вход со двора</div></li>
+<li>{sym("calendar")}<div><small>Часы работы</small>пн–пт 10:00–19:00, сб 11:00–16:00</div></li>
+<li>{sym("phone")}<div><small>Телефон</small>+7 (000) 000-00-00</div></li>
+<li>{sym("mail")}<div><small>Email</small>hello@example.org</div></li></ul>'''
+mdata={"title":"Как нас найти","address":"г. Пример, ул. Образцовая, 1","hours":[{"days":"пн–пт","time":"10:00–19:00"}],"contacts":[{"label":"Телефон","value":"+7 (000) 000-00-00","href":"tel:+70000000000"}],"map":{"provider":"yandex","url":"https://yandex.ru/map-widget/…","lat":0,"lng":0,"zoom":16},"routeButton":{"label":"Построить маршрут","href":"#"}}
+map_vs=[
+ mk("map","side","Контакты с картой · карта сбоку",mp_fields,"базовый вид: слева адрес, часы и телефоны, справа карта.","контакты сверху, карта под ними (высота 320 px), кнопка на всю ширину.",mdata,"color",1,
+   f'<div class="map-side"><div><p class="eyebrow">Контакты</p><h2>Как нас найти</h2>{MAP_INFO}<p class="map-how">Остановка «Площадь Примера», 5 минут пешком. Есть пандус.</p><div class="btns"><a class="btn btn--primary" href="#">Построить маршрут</a></div></div>{mapbox()}</div>'),
+ mk("map","full-map","Контакты с картой · карта на всю ширину",mp_fields,"карта на всю ширину блока, контакты — карточка поверх карты слева. Поле <code>howToGet</code> скрыто.","карта сверху, карточка контактов под ней (не поверх).",mdata,"transparent",1,
+   f'<div class="map-full">{mapbox("map-embed--tall")}<div class="map-card card"><h2>Как нас найти</h2>{MAP_INFO}<a class="btn btn--primary" href="#">Построить маршрут</a></div></div>'),
+]
+
 # =====================================================================
 # Сущности (entities.html)
 # =====================================================================
@@ -497,6 +644,15 @@ FAMS = [
  ("testimonials","Отзывы","Семейство <code>testimonials</code>. 3 вида.",testimonials_vs),
  ("faq","FAQ","Вопросы и ответы. 2 вида.",faq_vs),
  ("cta","Контакты и призыв","Семейство <code>cta</code>: баннер, контакты с формой, короткая форма. 3 вида.",cta_vs),
+ ("heading","Заголовок и подзаголовок","Семейство <code>heading</code>: заголовок раздела отдельным блоком, перед текстом, списком или кнопками. 2 вида.",heading_vs),
+ ("text","Текст","Семейство <code>text</code>: простой текст для внутренних страниц — абзацы, список, цитата, ссылки. 2 вида.",text_vs),
+ ("buttons","Кнопки","Семейство <code>buttons</code>: одна или несколько кнопок без текста вокруг. 2 вида.",buttons_vs),
+ ("divider","Разделитель","Семейство <code>divider</code>: линия, линия с подписью или пустой отступ между блоками. 3 вида.",divider_vs),
+ ("video","Видео","Семейство <code>video</code>: ролик с YouTube, VK Видео, Rutube или файл. Обложка с кнопкой play, плеер грузится по клику. 3 вида.",video_vs),
+ ("steps","Этапы работы","Семейство <code>steps</code>: «Как получить помощь», «Как стать волонтёром» — шаги с номерами. 2 вида.",steps_vs),
+ ("slider","Слайдер","Семейство <code>slider</code>: слайды с фото, текстом и кнопкой, стрелки и точки. Не путать с <code>gallery / slider</code> (лента фото без текста). 2 вида.",slider_vs),
+ ("partners","Партнёры","Семейство <code>partners</code>: логотипы партнёров и спонсоров. 2 вида.",partners_vs),
+ ("map","Контакты с картой","Семейство <code>map</code>: адрес, часы, телефоны и карта. Карта — сущность «встраиваемый элемент». 2 вида.",map_vs),
  ("footer","Подвал","Семейство <code>footer</code>: ссылки, контакты и юридическая строка. 2 вида.",footer_vs),
 ]
 fams = "".join(family(fid, f"{i}. {t}", sub, vs) for i, (fid, t, sub, vs) in enumerate(FAMS, 1))
@@ -511,18 +667,126 @@ HEAD = lambda title: f'''<!doctype html>
 </head><body>
 {SYMBOLS}'''
 
-# Оглавление: существующие семейства с видами и предлагаемые новые блоки
-PROPOSED = [
- ("video", "Видео", "Один ролик или несколько: с YouTube, VK Видео, Rutube или файлом. Сейчас видео есть только как вид в отзывах."),
- ("steps", "Этапы работы", "«Как получить помощь», «Как стать волонтёром»: шаги с номерами. Похоже на «О нас · история по годам», но шаги, а не годы."),
- ("text", "Текст", "Простой текстовый блок для внутренних страниц: абзацы, список, цитата, ссылки."),
- ("heading", "Заголовок и подзаголовок", "Заголовок раздела отдельно, чтобы ставить его перед текстом, списком или кнопками на внутренних страницах."),
- ("buttons", "Кнопки", "Ряд кнопок без текста вокруг: одна или несколько, в ряд или столбиком."),
- ("slider", "Слайдер", "Слайды с фото, текстом и кнопкой, стрелки и точки. В галерее есть только горизонтальная лента фото."),
- ("divider", "Разделитель", "Линия, линия с подписью или пустой отступ между блоками. Сущность «разделитель» есть, отдельного блока нет."),
- ("partners", "Партнёры", "Логотипы партнёров и спонсоров в ряд или сеткой. Для НКО это почти обязательный блок."),
- ("map", "Контакты с картой", "Адрес, часы работы и карта. Так в каталоге появится сущность «встраиваемый элемент», которая пока не используется."),
+
+# =====================================================================
+# Часть 3: стартовые шаблоны страниц (собираются из BLOCKS, своего кода нет)
+# =====================================================================
+import re
+FAMNAME = {fid: t for fid, t, _, _ in FAMS}
+VARNAME = {}
+for fid, t, _, vs in FAMS:
+    for v in vs:
+        VARNAME[(fid, v.split('data-composition="')[1].split('"')[0])] = v.split("<h3>")[1].split("</h3>")[0].split(" · ", 1)[-1]
+
+def HERO(eyebrow, title, lead, b1, b2, s1v, s1l, s2v, s2l):
+    return [("Региональная АНО «Опора рядом»", eyebrow), ("Помогаем семьям пройти трудный период вместе", title),
+            ("Бесплатные консультации, продукты и вещи, помощь с учёбой детей. Всё это работает благодаря частным пожертвованиям и волонтёрам.", lead),
+            ("Помочь сейчас", b1), ("Нужна помощь", b2), ("<b>1 240</b><span>семей получили помощь", f"<b>{s1v}</b><span>{s1l}"), ("<b>86</b><span>волонтёров", f"<b>{s2v}</b><span>{s2l}")]
+
+TEMPLATES = [
+ dict(id="fund", name="Благотворительный фонд", org="Тёплый дом", legal="БФ «Тёплый дом»",
+  desc="Фонд помощи пожилым людям. Главная задача страницы — доверие и пожертвования: цифры, программы, форма пожертвования, отчёты и партнёры.",
+  blocks=[("header","with-topbar","color"),("hero","image-right","color"),("about","impact-numbers","transparent"),("features","card-row","color"),("help","donate-amounts","gradient"),("news","cards","transparent"),("documents","file-list","color"),("partners","row","transparent"),("cta","banner","photo-dark"),("footer","columns","gradient")],
+  repl=HERO("Благотворительный фонд «Тёплый дом»","Помогаем пожилым людям не оставаться одним","Продукты и лекарства на дом, визиты волонтёров и звонки каждую неделю. Фонд работает на частные пожертвования и гранты.","Пожертвовать","Нужна помощь","860","подопечных","140","волонтёров")+[("Что мы делаем","Наши программы"),("Помощь семьям","Помощь на дому"),("Каждый рубль — это чей-то обед","1 000 ₽ в месяц — продукты для одного подопечного")]),
+ dict(id="shelter", name="Приют для животных", org="Добрые лапы", legal="АНО «Добрые лапы»",
+  desc="Приют для собак и кошек. Страница начинается со слайдера с подопечными, дальше — как взять питомца, фото, как помочь, отзывы хозяев, вопросы и адрес приюта на карте.",
+  blocks=[("header","simple","color"),("slider","full","transparent"),("steps","horizontal","color"),("gallery","mosaic","transparent"),("help","ways","color"),("testimonials","cards","transparent"),("faq","accordion","color"),("map","side","transparent"),("footer","minimal","color")],
+  repl=[("Сбор до 25 декабря","Ищут дом"),("Новогодние подарки для 300 детей","40 собак и 25 кошек ждут хозяев"),("Собираем на сладкие подарки и билеты на ёлку. Уже собрано 64 %.","Все животные привиты и стерилизованы. Приезжайте знакомиться по выходным."),("Помочь сбору","Выбрать питомца"),
+        ("Как получить помощь","Как взять питомца из приюта"),("Четыре шага от заявки до поддержки. Всё бесплатно.","От первой встречи до переезда домой проходит около недели."),("Оставьте заявку","Выберите питомца"),("Позвоните или заполните форму на сайте. Это займёт пять минут.","Посмотрите анкеты на сайте или приезжайте в приют."),("Короткий разговор","Знакомство"),("Координатор перезвонит и уточнит, что нужно семье.","Погуляйте с собакой или посидите с кошкой."),("Встреча в пункте помощи","Договор"),("Придите с паспортом. Справки о доходах не нужны.","Подписываем договор ответственного содержания."),("Помощь и сопровождение","Новый дом"),("Продукты, вещи, консультации. Мы остаёмся на связи.","Кураторы на связи и помогают советом."),
+        ("Жизнь организации в фото","Наши подопечные"),("Деньгами","Кормом и лекарствами"),("Временем","Выгулом")]),
+ dict(id="volunteers", name="Волонтёрское движение", org="Добрые соседи", legal="Движение «Добрые соседи»",
+  desc="Городское волонтёрское движение. Акцент на людях: фото на весь первый экран, видео о смене, шаги «как стать волонтёром», команда, события и форма заявки.",
+  blocks=[("header","centered","color"),("hero","background","photo-dark"),("video","with-text","transparent"),("steps","vertical","gradient"),("features","icon-list","color"),("team","cards-grid","transparent"),("news","events","color"),("testimonials","single-quote","photo-dark"),("cta","contacts-form","transparent"),("footer","columns","gradient")],
+  repl=HERO("Волонтёрское движение «Добрые соседи»","Помогать соседям проще, чем кажется","Раз в неделю или раз в месяц — выбирайте задачу по силам. Обучим, дадим наставника и всегда подстрахуем.","Стать волонтёром","Попросить помощи","3 500","добрых дел за год","420","волонтёров")+[("Что мы делаем","Чем занимаются волонтёры")]),
+ dict(id="project", name="Социальный проект: внутренняя страница", org="Читаем вместе", legal="АНО «Читаем вместе»",
+  desc="Страница одного проекта внутри сайта. Без hero: заголовок, простой текст, разделитель с подписью, чередование фото и текста, фото-лента, цитата, партнёры и кнопки «что дальше».",
+  blocks=[("header","simple","color"),("heading","title-subtitle","color"),("text","one-column","transparent"),("divider","line-label","transparent"),("features","alternating","transparent"),("gallery","slider","color"),("testimonials","single-quote","photo-dark"),("partners","grid","transparent"),("buttons","row","color"),("footer","minimal","color")],
+  repl=[("<p class=\"eyebrow\">Программы</p><h1>Помогаем там, где трудно</h1>","<p class=\"eyebrow\">Проект</p><h1>«Читаем вместе»: книги для детских больниц</h1>"),("Пять направлений работы. Все программы бесплатны для семей и финансируются за счёт пожертвований и грантов.","Собираем библиотеки в детских отделениях и приводим волонтёров-чтецов. Проект поддержан грантом."),
+        ("Программа «Опора рядом» работает с 2014 года. Мы помогаем семьям с детьми, которые оказались в трудной ситуации: после потери работы, болезни или переезда.","Проект «Читаем вместе» начался в 2022 году с одной полки в районной больнице. Сейчас у нас 14 библиотек в шести больницах и 60 волонтёров-чтецов."),
+        ("<span>Наши партнёры</span>","<span>Как устроен проект</span>"),("Что мы делаем","Направления проекта"),("Помощь семьям","Библиотеки в отделениях"),("Продуктовые наборы, вещи и срочная поддержка для семей с детьми.","Полки с книгами для детей и подростков в игровых комнатах больниц."),("Занятия для детей","Волонтёры-чтецы"),("Бесплатные кружки и помощь с уроками для школьников.","Читаем вслух малышам, которые лежат в больнице без родителей."),("Школа волонтёров","Обучение чтецов"),("Обучаем новых помощников: от первой встречи до самостоятельной работы.","Два занятия с психологом и библиотекарем перед первым выходом."),("Помощь бесплатная и адресная. Координатор знакомится с семьёй, вместе составляем план на три–шесть месяцев и регулярно проверяем, что получилось.","Книги собираем у жителей и покупаем на пожертвования. Каждую полку раз в квартал обновляем."),("Жизнь организации в фото","Фото из больниц")]),
+ dict(id="eco", name="Экологическая организация", org="Зелёный берег", legal="АНО «Зелёный берег»",
+  desc="Экологическая инициатива. История по годам, слайдер с акциями, фото и видео с субботников, партнёры и подписка на новости.",
+  blocks=[("header","simple","gradient"),("hero","image-left","gradient"),("about","timeline","transparent"),("slider","split","color"),("gallery","grid","transparent"),("video","grid","photo"),("partners","row","color"),("cta","inline-form","gradient"),("footer","columns","color")],
+  repl=HERO("Экологическая организация «Зелёный берег»","Возвращаем чистоту рекам и берегам нашего города","Субботники, раздельный сбор и экоуроки в школах. Присоединяйтесь — инвентарь выдадим.","Прийти на субботник","Поддержать","48 т","мусора вывезли","1 900","участников")+[("История семьи · 1 из 3","Акция · 1 из 3"),("«Теперь у сына есть свой стол для уроков»","«Чистый берег»: 3 км за один день"),("Семья Ивановых переехала в наш город весной. Мы помогли с вещами, мебелью и записью в школу.","Двести жителей вышли на берег реки и собрали 6 тонн мусора. Следующая акция — в апреле."),("Читать историю","Подробнее об акции"),("Жизнь организации в фото","Как проходят акции"),("Видео о нашей работе","Видео с акций")]),
+ dict(id="school", name="Детская школа и кружки", org="Мастерская юных", legal="АНО «Мастерская юных»",
+  desc="Бесплатные кружки для детей. Направления, руководитель, шаги записи, фото, вопросы родителей, реквизиты для поддержки и карта с адресом.",
+  blocks=[("header","with-topbar","color"),("hero","image-right","photo"),("features","icon-list","transparent"),("team","featured-lead","color"),("steps","horizontal","transparent"),("gallery","slider","color"),("faq","two-columns","transparent"),("help","requisites","color"),("map","full-map","transparent"),("footer","minimal","color")],
+  repl=HERO("Бесплатные кружки «Мастерская юных»","Кружки для детей 7–14 лет: бесплатно и рядом с домом","Робототехника, рисование, театр и помощь с уроками. Занятия ведут педагоги и волонтёры.","Записать ребёнка","Расписание","12","кружков","230","учеников")+[("Что мы делаем","Кружки и занятия"),("Помощь семьям","Робототехника"),("Продуктовые наборы, вещи и срочная поддержка для семей с детьми.","Собираем и программируем роботов, готовимся к олимпиадам."),("Занятия для детей","Рисование и лепка"),("Бесплатные кружки и помощь с уроками для школьников.","Акварель, графика и керамика для начинающих."),("Школа волонтёров","Театральная студия"),("Обучаем новых помощников: от первой встречи до самостоятельной работы.","Ставим спектакли и учимся говорить уверенно."),("Временное жильё","Помощь с уроками"),("Помогаем найти безопасное место на первые недели.","Домашние задания с педагогом после школы."),("Как получить помощь","Как записать ребёнка"),("Четыре шага от заявки до поддержки. Всё бесплатно.","Места появляются в сентябре и январе."),("Встреча в пункте помощи","Пробное занятие"),("Жизнь организации в фото","Как проходят занятия")]),
 ]
+
+def tpl_block(t, fam, comp, bg):
+    b = BLOCKS[(fam, comp)]
+    b = re.sub(r'data-bg="[^"]*"', f'data-bg="{bg}"', b, count=1)
+    for old, new in t["repl"]: b = b.replace(old, new)
+    b = b.replace("Региональная АНО помощи семьям.", t["name"] + ".")
+    b = b.replace("АНО «Опора рядом»", t["legal"]).replace("Опора рядом", t["org"])
+    return b
+
+def tpl_page_html(t):
+    return "".join(f'<div class="tpl-blk" data-n="{i} · {f} / {c}">{tpl_block(t, f, c, bg)}</div>' for i, (f, c, bg) in enumerate(t["blocks"], 1))
+
+def tpl_json(t):
+    return {"template": t["id"], "title": t["name"], "theme": "nordic", "blocks": [{"type": f, "data": {"composition": c, "…": "…"}, "section": {"bg": {"type": bg}, "scheme": "auto", "padding": "s" if f in ("header", "divider", "buttons") else "m"}} for f, c, bg in t["blocks"]]}
+
+def tpl_parts(t):
+    return "".join(f'<li><a href="index.html#{f}-{c}">{FAMNAME[f]} · {VARNAME[(f, c)]}</a> <code>{f} / {c}</code> <span class="tpl-bg">фон: {bg}</span></li>' for f, c, bg in t["blocks"])
+
+TOPNAV = lambda on: ('<p class="topnav">' + "".join(f'<a class="btn-top{" on" if k == on else ""}" href="{h}">{n}</a>' for k, h, n in [("index", "index.html", f"Каталог блоков ({nfam} семейств, {nvar} видов)"), ("entities", "entities.html", "Сущности"), ("templates", "templates.html", f"Шаблоны страниц ({len(TEMPLATES)})")]) + '</p>')
+
+for n, t in enumerate(TEMPLATES, 1):
+    prev_t = TEMPLATES[n - 2] if n > 1 else None; next_t = TEMPLATES[n] if n < len(TEMPLATES) else None
+    pn = (f'<a href="tpl-{prev_t["id"]}.html">← {prev_t["name"]}</a>' if prev_t else '<span></span>') + (f'<a href="tpl-{next_t["id"]}.html">{next_t["name"]} →</a>' if next_t else '<span></span>')
+    page = f'''{HEAD("Шаблон: " + t["name"] + " · Nordic Builder")}
+<div class="top"><div class="wrap">
+<span class="tag">Шаблон страницы · {n} из {len(TEMPLATES)}</span>
+<h1>{t["name"]} «{t["org"]}»</h1>
+<p>{t["desc"]} Организация и тексты вымышленные, фото — заглушки.</p>
+{TOPNAV("templates")}
+</div></div>
+<div class="wrap tpl-wrap">
+<div class="tpl-info">
+<div class="panel"><h3>Из каких блоков собрана: {len(t["blocks"])} блоков сверху вниз</h3>
+<ol class="tpl-parts">{tpl_parts(t)}</ol>
+<p class="toc-note" style="margin-top:10px">Шаблон — это только список блоков (<code>type</code> + <code>data.composition</code> + <code>section</code>) и тема. Своего кода у шаблона нет: любой блок можно убрать, переставить или сменить ему вид. Ссылки ведут на карточку вида в каталоге.</p></div>
+<div class="panel"><h3>Данные страницы</h3><p style="margin:0 0 6px">Тексты в шаблоне — подставленные в те же поля семейства.</p><details><summary>JSON шаблона</summary><pre>{esc(json.dumps(tpl_json(t), ensure_ascii=False, indent=2))}</pre></details>
+<p class="tpl-pn">{pn}</p></div>
+</div>
+<article class="variant tpl" id="tpl-{t["id"]}">
+  <header><h3>Страница целиком</h3><code>template: {t["id"]}</code><span class="toc-note">слева вверху у каждого блока — номер, семейство и вид</span></header>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер</figcaption><div class="frame">{tpl_page_html(t)}</div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+</div>
+<div class="wrap foot">Прототип структуры. <a href="templates.html">Все шаблоны</a> · <a href="index.html">каталог блоков</a> · <a href="entities.html">сущности</a></div>
+<script src="js/catalog.js"></script>
+</body></html>'''
+    open(os.path.join(ROOT, f'tpl-{t["id"]}.html'), "w").write(page)
+
+cards_t = ""
+for n, t in enumerate(TEMPLATES, 1):
+    chips = "".join(f'<li><code>{f} / {c}</code></li>' for f, c, _ in t["blocks"])
+    cards_t += f'''<article class="tpl-card">
+<div class="tpl-thumb"><div class="tpl-thumb__in frame" aria-hidden="true">{tpl_page_html(t)}</div><a class="tpl-thumb__link" href="tpl-{t["id"]}.html" aria-label="Открыть шаблон {t["name"]}"></a></div>
+<div class="tpl-card__body"><p class="tpl-num">Шаблон {n}</p><h2><a href="tpl-{t["id"]}.html">{t["name"]}</a></h2><p class="tpl-org">«{t["org"]}» · {len(t["blocks"])} блоков</p><p>{t["desc"]}</p>
+<ol class="tpl-chain">{chips}</ol><a class="btn-open" href="tpl-{t["id"]}.html">Открыть шаблон: компьютер и телефон →</a></div></article>'''
+templates_page = f'''{HEAD("Nordic Builder · шаблоны страниц")}
+<div class="top"><div class="wrap">
+<span class="tag">Прототип · часть 3</span>
+<h1>Стартовые шаблоны страниц для НКО</h1>
+<p>{len(TEMPLATES)} шаблонов, собранных только из блоков каталога. Шаблон = упорядоченный список блоков (семейство, вид, фон) плюс тексты. Наборы и порядок блоков у шаблонов разные. Организации вымышленные, фото — заглушки.</p>
+{TOPNAV("templates")}
+</div></div>
+<div class="wrap tpl-list">{cards_t}</div>
+<div class="wrap foot">Прототип структуры. <a href="index.html">Каталог блоков</a> · <a href="entities.html">сущности</a></div>
+<script src="js/catalog.js"></script>
+</body></html>'''
+open(os.path.join(ROOT, "templates.html"), "w").write(templates_page)
+print("templates", len(TEMPLATES))
+
+# Оглавление: существующие семейства с видами и предлагаемые новые блоки
+PROPOSED = []  # все предложенные блоки сделаны в части 3
 
 def toc_html():
     items = []
@@ -534,17 +798,18 @@ def toc_html():
         '<div class="wrap toc" id="toc">\n<h2>Оглавление</h2>\n<div class="toc-cols">\n'
         f'<div><h3>Блоки в каталоге: {nfam} семейств, {nvar} видов</h3><ol class="toc-list">{"".join(items)}</ol>\n'
         '<p class="toc-links"><a href="entities.html">Сущности: из чего собраны блоки</a></p></div>\n'
-        f'<div><h3>Предлагаемые блоки: ещё не сделаны</h3><ol class="toc-list toc-proposed" start="{nfam + 1}">{prop}</ol>\n'
-        '<p class="toc-note">После новых блоков соберём 5–6 стартовых шаблонов для НКО.</p></div>\n'
+        f'<div><h3>Стартовые шаблоны страниц: {len(TEMPLATES)}</h3><ol class="toc-list">'
+        + "".join(f'<li><a class="toc-fam" href="tpl-{t["id"]}.html">{t["name"]}</a> <code>{t["id"]}</code><span class="toc-note">«{t["org"]}» · {len(t["blocks"])} блоков: ' + ", ".join(f for f, _, _ in t["blocks"]) + '</span></li>' for t in TEMPLATES)
+        + '</ol>\n<p class="toc-links"><a href="templates.html">Все шаблоны с превью →</a></p></div>\n'
         '</div></div>\n\n'
     )
 
 index = f'''{HEAD("Nordic Builder · каталог блоков")}
 <div class="top"><div class="wrap">
-<span class="tag">Прототип · часть 2</span>
+<span class="tag">Прототип · часть 3</span>
 <h1>Nordic Builder · каталог блоков</h1>
 <p>Визуальный образец для проектирования Block System 2.0: простой сайт НКО. Здесь важна структура, а не красота. Вымышленная организация «Опора рядом»; фото — нейтральные заглушки.</p>
-<p class="topnav"><a class="btn-top on" href="index.html">Каталог блоков ({nfam} семейств, {nvar} видов)</a><a class="btn-top" href="entities.html">Сущности: из чего собраны блоки →</a></p>
+{TOPNAV("index")}
 </div></div>
 
 {toc_html()}
@@ -570,8 +835,8 @@ index = f'''{HEAD("Nordic Builder · каталог блоков")}
 <p style="margin:10px 0 0">Данные секции: <code>section.bg {{type, image, overlay}}</code>, <code>section.scheme</code> (auto/light/dark), <code>section.padding</code> (S/M/L). Светлые буквы на тёмном фоне включаются автоматически.</p></div>
 <div class="panel"><h3>Семейства</h3>
 <div class="chips">{famnav}</div>
-<p style="margin:14px 0 0">Шаблоны страниц НКО (часть 3, собираются из тех же блоков):</p>
-<div class="chips">{"".join(f'<span class="chip soon">{s}</span>' for s in tmpl)}</div>
+<p style="margin:14px 0 0">Шаблоны страниц НКО (собраны из тех же блоков, <a href="templates.html">все шаблоны</a>):</p>
+<div class="chips">{"".join(f'<a class="chip" href="tpl-{t["id"]}.html">{t["name"]}</a>' for t in TEMPLATES)}</div>
 <p style="margin:14px 0 0">Панель «Фон у всех блоков» не закреплена и ничего не закрывает: у каждого вида есть свой переключатель фона справа в заголовке.</p></div>
 </div>
 </div>
@@ -627,10 +892,10 @@ entnav = "".join(f'<a class="chip" href="#e-{e["id"]}">{e["name"]}</a>' for e in
 
 entities = f'''{HEAD("Nordic Builder · сущности")}
 <div class="top"><div class="wrap">
-<span class="tag">Прототип · часть 2</span>
+<span class="tag">Прототип · часть 3</span>
 <h1>Сущности: из чего собраны блоки</h1>
 <p>Все блоки собираются из небольшого набора общих сущностей. У каждой сущности свои настройки, а значения по умолчанию берутся из дизайн-системы. Блок не придумывает собственных настроек цвета, кнопок, шрифтов и отступов.</p>
-<p class="topnav"><a class="btn-top" href="index.html">← Каталог блоков</a><a class="btn-top on" href="entities.html">Сущности</a></p>
+{TOPNAV("entities")}
 </div></div>
 
 <div class="wrap intro">
