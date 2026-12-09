@@ -1,0 +1,156 @@
+/* =====================================================================
+   blocks.css — токены, обёртка секции (.blk) и блоки.
+   Правило: блок знает только своё содержимое и композицию.
+   Фон, цветовую схему и отступы даёт обёртка .blk.
+   Вёрстка адаптируется по ширине КОНТЕЙНЕРА (@container), а не окна:
+   так «телефон 390» в каталоге ведёт себя как настоящий телефон.
+   ===================================================================== */
+
+/* ---------- 1. Токены темы (в продукте приходят из глобальной дизайн-системы) ---------- */
+:root {
+  --ink: #1c2b2a;
+  --muted: #5b6866;
+  --paper: #faf8f4;
+  --sand: #f1ece3;
+  --line: #ddd5c7;
+  --accent: #2d6a58;
+  --warm: #b9582f;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ov: .55;            /* плотность слоя поверх фото, 0..1 */
+  --pad: 64px;         /* вертикальный отступ секции: S 32 / M 64 / L 96 */
+}
+
+/* ---------- 2. Обёртка секции: фон + схема + отступы ---------- */
+.frame { container-type: inline-size; }
+
+.blk {
+  position: relative; isolation: isolate; overflow: hidden;
+  font-family: var(--font); line-height: 1.5; font-size: 16px;
+  /* схема по умолчанию: светлая */
+  --fg: var(--ink); --mut: var(--muted); --card: #fff; --line-c: var(--line);
+  --btn-bg: var(--accent); --btn-fg: #fff; --btn2-bd: var(--ink);
+  --field-bg: #fff; --field-fg: var(--ink);
+  color: var(--fg);
+}
+.blk__bg { position: absolute; inset: 0; z-index: -1; }
+.blk__inner { max-width: 1120px; margin: 0 auto; padding: var(--pad) 48px; }
+
+/* тип фона: color | photo | photo-dark | gradient | transparent */
+.blk[data-bg="color"]       { background: var(--sand); }
+.blk__bg { background-size: cover; background-position: center; }   /* картинку задаёт style="background-image:url(...)" на .blk__bg */
+.blk__bg::after { content: ""; position: absolute; inset: 0; }
+.blk[data-bg="color"] .blk__bg, .blk[data-bg="transparent"] .blk__bg { display: none; }
+.blk[data-bg="photo"] .blk__bg::after      { background: rgba(250,248,244,var(--ov)); }   /* светлая вуаль */
+.blk[data-bg="photo-dark"] .blk__bg::after { background: rgba(16,28,26,var(--ov)); }      /* затемнение */
+.blk[data-bg="gradient"] .blk__bg::after   { background: linear-gradient(135deg, #2d6a58 0%, #1d3d46 100%); }
+
+/* тёмная схема включается сама для photo-dark и gradient */
+.blk[data-bg="photo-dark"], .blk[data-bg="gradient"] {
+  --fg: #fff; --mut: rgba(255,255,255,.8); --card: rgba(255,255,255,.1); --line-c: rgba(255,255,255,.3);
+  --btn-bg: #fff; --btn-fg: var(--ink); --btn2-bd: #fff;
+}
+
+/* ---------- 3. Общие элементы ---------- */
+.blk h1, .blk h2, .blk h3, .blk p { margin: 0; }
+.blk h1 { font-size: 48px; line-height: 1.08; letter-spacing: -.02em; font-weight: 700; }
+.blk h2 { font-size: 34px; line-height: 1.15; letter-spacing: -.015em; font-weight: 700; }
+.blk h3 { font-size: 20px; line-height: 1.25; font-weight: 650; }
+.blk .lead { font-size: 18px; color: var(--mut); }
+.blk .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--mut); margin-bottom: 14px; }
+.blk .stack > * + * { margin-top: 18px; }
+.blk .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px;
+  border-radius: var(--radius); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; border: 1.5px solid transparent; }
+.btn--primary { background: var(--btn-bg); color: var(--btn-fg); }
+.btn--ghost { background: transparent; color: var(--fg); border-color: var(--btn2-bd); }
+.ph { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); background: var(--sand); }
+.ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 10%, transparent); flex: none; }
+.ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.card { background: var(--card); border: 1px solid var(--line-c); border-radius: var(--radius-lg); }
+.section-head { max-width: 640px; margin-bottom: 40px; }
+.section-head .lead { margin-top: 14px; }
+
+/* ---------- 4. HERO: image-right | image-left | background ---------- */
+.hero__grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+.blk[data-composition="image-left"] .hero__media { order: -1; }
+.blk[data-composition="background"] .blk__inner { min-height: 480px; display: flex; align-items: center; }
+.blk[data-composition="background"] .hero__grid { grid-template-columns: minmax(0, 640px); }
+.blk[data-composition="background"] .hero__media { display: none; }  /* поле image остаётся в данных: оно ушло в фон */
+.hero__stats { display: flex; gap: 32px; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line-c); }
+.hero__stats b { display: block; font-size: 28px; letter-spacing: -.02em; }
+.hero__stats span { font-size: 14px; color: var(--mut); }
+
+/* ---------- 5. FEATURES: card-row | icon-list | alternating ---------- */
+.feat-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.feat-cards .card { padding: 0 0 24px; overflow: hidden; }
+.feat-cards .card .ph { border-radius: 0; aspect-ratio: 3 / 2; }
+.feat-cards .card h3, .feat-cards .card p, .feat-cards .card .more { margin-inline: 24px; }
+.feat-cards .card h3 { margin-top: 20px; }
+.feat-cards .card p { margin-top: 8px; color: var(--mut); }
+.more { display: inline-block; margin-top: 16px; font-weight: 600; color: var(--fg); text-underline-offset: 3px; }
+.feat-list { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 48px; }
+.feat-list li { display: flex; gap: 18px; list-style: none; }
+.feat-list { padding: 0; margin: 0; }
+.feat-list p { color: var(--mut); margin-top: 6px; }
+.feat-alt { display: grid; gap: 56px; }
+.feat-alt__row { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.feat-alt__row:nth-child(even) .feat-alt__media { order: 2; }
+.feat-alt__row p { color: var(--mut); margin-top: 12px; }
+
+/* ---------- 6. FAQ: accordion | two-columns ---------- */
+.faq-acc { display: grid; grid-template-columns: 1fr 2fr; gap: 56px; align-items: start; }
+.faq-acc details { border-top: 1px solid var(--line-c); }
+.faq-acc details:last-child { border-bottom: 1px solid var(--line-c); }
+.faq-acc summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font-weight: 600; font-size: 18px; position: relative; }
+.faq-acc summary::-webkit-details-marker { display: none; }
+.faq-acc summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 26px; font-weight: 400; }
+.faq-acc details[open] summary::after { content: "–"; }
+.faq-acc details p { padding: 0 40px 22px 0; color: var(--mut); }
+.faq-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 56px; }
+.faq-cols div { border-top: 1px solid var(--line-c); padding-top: 18px; }
+.faq-cols h3 { font-size: 18px; }
+.faq-cols p { margin-top: 8px; color: var(--mut); }
+.faq-note { margin-top: 24px; color: var(--mut); }
+.faq-note a { color: var(--fg); font-weight: 600; text-underline-offset: 3px; }
+
+/* ---------- 7. CTA: banner | contacts-form | inline-form ---------- */
+.cta-banner { text-align: center; max-width: 720px; margin: 0 auto; }
+.cta-banner .btns { justify-content: center; }
+.cta-banner .lead { margin-top: 16px; }
+.cta-split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.contact-list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+.contact-list small { display: block; font-size: 13px; color: var(--mut); }
+.form { padding: 28px; display: grid; gap: 14px; }
+.form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.form input[type="text"], .form input[type="email"], .form input[type="tel"], .form textarea {
+  font: inherit; font-weight: 400; padding: 12px 14px; border-radius: 8px; border: 1px solid #cfc7b8; background: var(--field-bg); color: var(--field-fg); width: 100%; box-sizing: border-box; }
+.form textarea { min-height: 96px; resize: vertical; }
+.form .consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 13px; color: var(--mut); }
+.cta-inline { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+.inline-form { display: flex; gap: 10px; }
+.inline-form input { flex: 1; min-width: 0; font: inherit; padding: 0 16px; min-height: 48px; border-radius: var(--radius); border: 1px solid #cfc7b8; background: var(--field-bg); color: var(--field-fg); }
+.cta-inline small { display: block; margin-top: 10px; color: var(--mut); font-size: 13px; }
+
+/* ---------- 8. Телефон: контейнер уже 640 px ---------- */
+@container (max-width: 640px) {
+  .blk { font-size: 15px; }
+  .blk__inner { padding: calc(var(--pad) * .65) 20px; }
+  .blk h1 { font-size: 32px; }
+  .blk h2 { font-size: 26px; }
+  .blk .lead { font-size: 16px; }
+  .section-head { margin-bottom: 28px; }
+  .blk .btns { flex-direction: column; align-items: stretch; }
+  .hero__grid, .feat-cards, .feat-list, .feat-alt__row, .faq-acc, .faq-cols, .cta-split, .cta-inline { grid-template-columns: 1fr; gap: 28px; }
+  .blk[data-composition="image-left"] .hero__media { order: 0; }       /* на телефоне картинка всегда под текстом */
+  .blk[data-composition="background"] .blk__inner { min-height: 420px; }
+  .feat-alt { gap: 40px; }
+  .feat-alt__row:nth-child(even) .feat-alt__media { order: 0; }       /* на телефоне фото всегда сверху */
+  .feat-alt__media { order: -1; }
+  .hero__stats { gap: 20px; }
+  .hero__stats b { font-size: 22px; }
+  .faq-acc summary { font-size: 16px; }
+  .form { padding: 20px; }
+  .inline-form { flex-direction: column; }
+}

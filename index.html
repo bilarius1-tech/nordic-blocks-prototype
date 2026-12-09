@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nordic Builder · каталог блоков (прототип, часть 1)</title>
+<link rel="stylesheet" href="css/blocks.css"><link rel="stylesheet" href="css/catalog.css">
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 2 4 5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19l8-8"/></symbol>
+</defs></svg>
+
+<div class="top"><div class="wrap">
+<span class="tag">Прототип · часть 1 из N</span>
+<h1>Nordic Builder · каталог блоков</h1>
+<p>Визуальный образец для проектирования Block System 2.0: простой сайт НКО. Здесь важна структура, а не красота. Вымышленная организация «Опора рядом»; фото — нейтральные заглушки.</p>
+</div></div>
+
+<div class="wrap intro">
+<h2>Как устроен каталог</h2>
+<ol class="chain">
+<li><b>Семейство</b>один тип блока: <code>hero</code>, <code>features</code>, <code>faq</code>, <code>cta</code>…</li>
+<li><b>Вид</b>2–3 композиции одного блока в <code>data.composition</code>. Переключаются без потери данных.</li>
+<li><b>Поля</b>содержимое одно на всё семейство. Поля, не нужные виду, прячутся, а не удаляются.</li>
+<li><b>Фон</b>есть у каждого блока: цвет, фото, фото с затемнением, градиент, прозрачный. Даёт обёртка секции.</li>
+<li><b>Телефон</b>вёрстка перестраивается по ширине контейнера. У каждого вида описано, как именно.</li>
+</ol>
+<div class="cols2">
+<div class="panel"><h3>Обёртка секции (общая для всех блоков)</h3>
+<p style="margin:0 0 6px">Блок описывает только своё содержимое. Фон, цветовая схема и отступы — снаружи, одинаково для всех:</p>
+<pre>&lt;section class="blk" data-type="hero"
+         data-composition="image-right"
+         data-bg="color|photo|photo-dark|gradient|transparent"&gt;
+  &lt;div class="blk__bg"&gt;&lt;/div&gt;      ← фон
+  &lt;div class="blk__inner"&gt;…&lt;/div&gt;  ← содержимое блока
+&lt;/section&gt;</pre>
+<p style="margin:10px 0 0">Данные секции: <code>section.bg {type, image, overlay}</code>, <code>section.scheme</code> (auto/light/dark), <code>section.padding</code> (S/M/L). Светлые буквы на тёмном фоне включаются автоматически.</p></div>
+<div class="panel"><h3>Что дальше</h3>
+<p style="margin:0">Уже сделано (часть 1):</p>
+<div class="chips"><a class="chip" href="#hero">Hero</a><a class="chip" href="#features">Преимущества и программы</a><a class="chip" href="#faq">FAQ</a><a class="chip" href="#cta">Контакты и призыв</a></div>
+<p style="margin:12px 0 0">Следующие семейства (часть 2):</p>
+<div class="chips"><span class="chip soon">Шапка</span><span class="chip soon">О нас</span><span class="chip soon">Как помочь и пожертвования</span><span class="chip soon">Команда</span><span class="chip soon">Новости</span><span class="chip soon">Документы</span><span class="chip soon">Галерея</span><span class="chip soon">Отзывы</span><span class="chip soon">Подвал</span></div>
+<p style="margin:12px 0 0">Шаблоны страниц НКО (часть 3), собираются из тех же блоков:</p>
+<div class="chips"><span class="chip soon">Фонд</span><span class="chip soon">Приют для животных</span><span class="chip soon">Волонтёрское движение</span><span class="chip soon">Социальный проект</span><span class="chip soon">Экологическая организация</span><span class="chip soon">Школа / кружок</span></div></div>
+</div>
+</div>
+
+<div class="toolbar"><div class="wrap">
+<div class="grp" id="bgGlobal"><span>Фон у всех блоков:</span></div>
+<div class="grp"><span>Слой поверх фото:</span><input id="ov" type="range" min="0" max="100" value="55"><b id="ovv">55%</b></div>
+<div class="grp" id="padGlobal"><span>Отступы секции:</span><button class="seg" type="button" data-v="32" aria-pressed="false">S</button><button class="seg" type="button" data-v="64" aria-pressed="true">M</button><button class="seg" type="button" data-v="96" aria-pressed="false">L</button></div>
+</div></div>
+
+<section class="family" id="hero"><div class="wrap">
+<header><h2>1. Hero</h2><p>Первый экран. 3 вида, поля общие.</p><span class="chips key"><a class="chip" href="#hero-image-right">image-right</a><a class="chip" href="#hero-image-left">image-left</a><a class="chip" href="#hero-background">background</a></span></header>
+
+<article class="variant" id="hero-image-right" data-family="hero" data-composition="image-right">
+  <header><h3>Hero · фото справа</h3><code>hero / image-right</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>hero</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "image-right"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>eyebrow</code> — короткая надпись над заголовком (необязательно)</li><li><code>title</code> — заголовок</li><li><code>text</code> — подзаголовок</li><li><code>primaryButton {label, href}</code> — главная кнопка</li><li><code>secondaryButton {label, href}</code> — вторая кнопка (необязательно)</li><li><code>stats[] {value, label}</code> — до 3 цифр (необязательно)</li><li><code>image {src, alt}</code> — фото; при <code>background</code> уходит в фон секции</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>базовый вид: текст слева, фото справа.</dd>
+<dt>На телефоне</dt><dd>одна колонка: текст, ниже фото; кнопки на всю ширину.</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;hero&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;image-right&quot;,
+    &quot;eyebrow&quot;: &quot;Региональная АНО «Опора рядом»&quot;,
+    &quot;title&quot;: &quot;Помогаем семьям пройти трудный период вместе&quot;,
+    &quot;text&quot;: &quot;Бесплатные консультации, продукты и вещи…&quot;,
+    &quot;primaryButton&quot;: {
+      &quot;label&quot;: &quot;Помочь сейчас&quot;,
+      &quot;href&quot;: &quot;#help&quot;
+    },
+    &quot;secondaryButton&quot;: {
+      &quot;label&quot;: &quot;Нужна помощь&quot;,
+      &quot;href&quot;: &quot;#contacts&quot;
+    },
+    &quot;stats&quot;: [
+      {
+        &quot;value&quot;: &quot;1 240&quot;,
+        &quot;label&quot;: &quot;семей получили помощь&quot;
+      }
+    ],
+    &quot;image&quot;: {
+      &quot;src&quot;: &quot;assets/ph-1.svg&quot;,
+      &quot;alt&quot;: &quot;…&quot;
+    }
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;image&quot;: &quot;assets/ph-1.svg&quot;,
+      &quot;overlay&quot;: 0.6
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-hero" data-type="hero" data-composition="image-right" data-bg="color">
+<div class="blk__bg" style="background-image:url(assets/ph-1.svg)"></div>
+<div class="blk__inner"><div class="hero__grid"><div class="hero__text">
+<p class="eyebrow">Региональная АНО «Опора рядом»</p>
+<h1>Помогаем семьям пройти трудный период вместе</h1>
+<p class="lead" style="margin-top:18px">Бесплатные консультации, продукты и вещи, помощь с учёбой детей. Всё это работает благодаря частным пожертвованиям и волонтёрам.</p>
+<div class="btns"><a class="btn btn--primary" href="#">Помочь сейчас</a><a class="btn btn--ghost" href="#">Нужна помощь</a></div>
+<div class="hero__stats"><div><b>1 240</b><span>семей получили помощь</span></div><div><b>86</b><span>волонтёров</span></div></div>
+</div><div class="hero__media"><img class="ph" src="assets/ph-1.svg" alt="Фото-заглушка: волонтёры и семья"></div></div></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+<article class="variant" id="hero-image-left" data-family="hero" data-composition="image-left">
+  <header><h3>Hero · фото слева</h3><code>hero / image-left</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>hero</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "image-left"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>eyebrow</code> — короткая надпись над заголовком (необязательно)</li><li><code>title</code> — заголовок</li><li><code>text</code> — подзаголовок</li><li><code>primaryButton {label, href}</code> — главная кнопка</li><li><code>secondaryButton {label, href}</code> — вторая кнопка (необязательно)</li><li><code>stats[] {value, label}</code> — до 3 цифр (необязательно)</li><li><code>image {src, alt}</code> — фото; при <code>background</code> уходит в фон секции</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>только порядок колонок: фото слева, текст справа. Поля те же, ничего не удаляется.</dd>
+<dt>На телефоне</dt><dd>порядок как у image-right: текст сверху, фото снизу (на телефоне фото не уходит вверх).</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;hero&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;image-left&quot;,
+    &quot;eyebrow&quot;: &quot;Региональная АНО «Опора рядом»&quot;,
+    &quot;title&quot;: &quot;Помогаем семьям пройти трудный период вместе&quot;,
+    &quot;text&quot;: &quot;Бесплатные консультации, продукты и вещи…&quot;,
+    &quot;primaryButton&quot;: {
+      &quot;label&quot;: &quot;Помочь сейчас&quot;,
+      &quot;href&quot;: &quot;#help&quot;
+    },
+    &quot;secondaryButton&quot;: {
+      &quot;label&quot;: &quot;Нужна помощь&quot;,
+      &quot;href&quot;: &quot;#contacts&quot;
+    },
+    &quot;stats&quot;: [
+      {
+        &quot;value&quot;: &quot;1 240&quot;,
+        &quot;label&quot;: &quot;семей получили помощь&quot;
+      }
+    ],
+    &quot;image&quot;: {
+      &quot;src&quot;: &quot;assets/ph-1.svg&quot;,
+      &quot;alt&quot;: &quot;…&quot;
+    }
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;gradient&quot;,
+      &quot;image&quot;: &quot;assets/ph-1.svg&quot;,
+      &quot;overlay&quot;: 0.6
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-hero" data-type="hero" data-composition="image-left" data-bg="gradient">
+<div class="blk__bg" style="background-image:url(assets/ph-2.svg)"></div>
+<div class="blk__inner"><div class="hero__grid"><div class="hero__text">
+<p class="eyebrow">Региональная АНО «Опора рядом»</p>
+<h1>Помогаем семьям пройти трудный период вместе</h1>
+<p class="lead" style="margin-top:18px">Бесплатные консультации, продукты и вещи, помощь с учёбой детей. Всё это работает благодаря частным пожертвованиям и волонтёрам.</p>
+<div class="btns"><a class="btn btn--primary" href="#">Помочь сейчас</a><a class="btn btn--ghost" href="#">Нужна помощь</a></div>
+<div class="hero__stats"><div><b>1 240</b><span>семей получили помощь</span></div><div><b>86</b><span>волонтёров</span></div></div>
+</div><div class="hero__media"><img class="ph" src="assets/ph-2.svg" alt="Фото-заглушка: волонтёры и семья"></div></div></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+<article class="variant" id="hero-background" data-family="hero" data-composition="background">
+  <header><h3>Hero · фото фоном</h3><code>hero / background</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>hero</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "background"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>eyebrow</code> — короткая надпись над заголовком (необязательно)</li><li><code>title</code> — заголовок</li><li><code>text</code> — подзаголовок</li><li><code>primaryButton {label, href}</code> — главная кнопка</li><li><code>secondaryButton {label, href}</code> — вторая кнопка (необязательно)</li><li><code>stats[] {value, label}</code> — до 3 цифр (необязательно)</li><li><code>image {src, alt}</code> — фото; при <code>background</code> уходит в фон секции</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>поле <code>image</code> перестаёт рисоваться отдельной картинкой и становится <code>bg.image</code> секции; рекомендуется <code>bg.type = photo-dark</code>. Текст в одну колонку слева, минимальная высота 480 px.</dd>
+<dt>На телефоне</dt><dd>одна колонка, высота ≥ 420 px, текст поверх затемнённого фото.</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;hero&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;background&quot;,
+    &quot;eyebrow&quot;: &quot;Региональная АНО «Опора рядом»&quot;,
+    &quot;title&quot;: &quot;Помогаем семьям пройти трудный период вместе&quot;,
+    &quot;text&quot;: &quot;Бесплатные консультации, продукты и вещи…&quot;,
+    &quot;primaryButton&quot;: {
+      &quot;label&quot;: &quot;Помочь сейчас&quot;,
+      &quot;href&quot;: &quot;#help&quot;
+    },
+    &quot;secondaryButton&quot;: {
+      &quot;label&quot;: &quot;Нужна помощь&quot;,
+      &quot;href&quot;: &quot;#contacts&quot;
+    },
+    &quot;stats&quot;: [
+      {
+        &quot;value&quot;: &quot;1 240&quot;,
+        &quot;label&quot;: &quot;семей получили помощь&quot;
+      }
+    ],
+    &quot;image&quot;: {
+      &quot;src&quot;: &quot;assets/ph-1.svg&quot;,
+      &quot;alt&quot;: &quot;…&quot;
+    }
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;photo-dark&quot;,
+      &quot;image&quot;: &quot;assets/ph-1.svg&quot;,
+      &quot;overlay&quot;: 0.6
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-hero" data-type="hero" data-composition="background" data-bg="photo-dark">
+<div class="blk__bg" style="background-image:url(assets/ph-3.svg)"></div>
+<div class="blk__inner"><div class="hero__grid"><div class="hero__text">
+<p class="eyebrow">Региональная АНО «Опора рядом»</p>
+<h1>Помогаем семьям пройти трудный период вместе</h1>
+<p class="lead" style="margin-top:18px">Бесплатные консультации, продукты и вещи, помощь с учёбой детей. Всё это работает благодаря частным пожертвованиям и волонтёрам.</p>
+<div class="btns"><a class="btn btn--primary" href="#">Помочь сейчас</a><a class="btn btn--ghost" href="#">Нужна помощь</a></div>
+<div class="hero__stats"><div><b>1 240</b><span>семей получили помощь</span></div><div><b>86</b><span>волонтёров</span></div></div>
+</div><div class="hero__media"><img class="ph" src="assets/ph-3.svg" alt=""></div></div></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+</div></section>
+<section class="family" id="features"><div class="wrap">
+<header><h2>2. Преимущества и программы</h2><p>Семейство <code>features</code>: «программы», «направления», «чем мы полезны» — один блок с разным содержимым.</p><span class="chips key"><a class="chip" href="#features-card-row">card-row</a><a class="chip" href="#features-icon-list">icon-list</a><a class="chip" href="#features-alternating">alternating</a></span></header>
+
+<article class="variant" id="features-card-row" data-family="features" data-composition="card-row">
+  <header><h3>Преимущества и программы · карточки в ряд</h3><code>features / card-row</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>features</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "card-row"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>title</code> — заголовок секции</li><li><code>intro</code> — короткое вступление (необязательно)</li><li><code>items[] {title, text}</code> — 3–6 карточек</li><li><code>items[].icon</code> — ключ иконки (для <code>icon-list</code>)</li><li><code>items[].image {src, alt}</code> — фото (для <code>card-row</code> и <code>alternating</code>)</li><li><code>items[].link {label, href}</code> — ссылка «Подробнее» (необязательно)</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>карточка = фото + заголовок + текст + ссылка; иконка не показывается.</dd>
+<dt>На телефоне</dt><dd>карточки встают друг под другом, одна колонка.</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;features&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;card-row&quot;,
+    &quot;title&quot;: &quot;Что мы делаем&quot;,
+    &quot;intro&quot;: &quot;Три направления, которые помогают людям уже сейчас.&quot;,
+    &quot;items&quot;: [
+      {
+        &quot;title&quot;: &quot;Помощь семьям&quot;,
+        &quot;text&quot;: &quot;Продуктовые наборы…&quot;,
+        &quot;image&quot;: {
+          &quot;src&quot;: &quot;assets/ph-1.svg&quot;,
+          &quot;alt&quot;: &quot;…&quot;
+        }
+      },
+      &quot;…&quot;
+    ]
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-features" data-type="features" data-composition="card-row" data-bg="color">
+<div class="blk__bg" style="background-image:url(assets/ph-1.svg)"></div>
+<div class="blk__inner"><div class="section-head"><p class="eyebrow">Программы</p><h2>Что мы делаем</h2><p class="lead">Три направления, которые помогают людям уже сейчас.</p></div><div class="feat-cards"><div class="card"><img class="ph" src="assets/ph-1.svg" alt="Фото-заглушка"><h3>Помощь семьям</h3><p>Продуктовые наборы, вещи и срочная поддержка для семей с детьми.</p><a class="more" href="#">Подробнее →</a></div><div class="card"><img class="ph" src="assets/ph-2.svg" alt="Фото-заглушка"><h3>Занятия для детей</h3><p>Бесплатные кружки и помощь с уроками для школьников.</p><a class="more" href="#">Подробнее →</a></div><div class="card"><img class="ph" src="assets/ph-3.svg" alt="Фото-заглушка"><h3>Школа волонтёров</h3><p>Обучаем новых помощников: от первой встречи до самостоятельной работы.</p><a class="more" href="#">Подробнее →</a></div></div></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+<article class="variant" id="features-icon-list" data-family="features" data-composition="icon-list">
+  <header><h3>Преимущества и программы · список с иконками</h3><code>features / icon-list</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>features</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "icon-list"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>title</code> — заголовок секции</li><li><code>intro</code> — короткое вступление (необязательно)</li><li><code>items[] {title, text}</code> — 3–6 карточек</li><li><code>items[].icon</code> — ключ иконки (для <code>icon-list</code>)</li><li><code>items[].image {src, alt}</code> — фото (для <code>card-row</code> и <code>alternating</code>)</li><li><code>items[].link {label, href}</code> — ссылка «Подробнее» (необязательно)</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>фото карточек скрыто (остаётся в данных), показывается <code>icon</code>; две колонки, 4–6 пунктов.</dd>
+<dt>На телефоне</dt><dd>одна колонка, иконка слева от текста.</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;features&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;icon-list&quot;,
+    &quot;title&quot;: &quot;Что мы делаем&quot;,
+    &quot;intro&quot;: &quot;Три направления, которые помогают людям уже сейчас.&quot;,
+    &quot;items&quot;: [
+      {
+        &quot;title&quot;: &quot;Помощь семьям&quot;,
+        &quot;text&quot;: &quot;Продуктовые наборы…&quot;,
+        &quot;icon&quot;: &quot;heart&quot;
+      },
+      &quot;…&quot;
+    ]
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-features" data-type="features" data-composition="icon-list" data-bg="photo">
+<div class="blk__bg" style="background-image:url(assets/ph-2.svg)"></div>
+<div class="blk__inner"><div class="section-head"><p class="eyebrow">Программы</p><h2>Что мы делаем</h2><p class="lead">Три направления, которые помогают людям уже сейчас.</p></div><ul class="feat-list"><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></span><div><h3>Помощь семьям</h3><p>Продуктовые наборы, вещи и срочная поддержка для семей с детьми.</p></div></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg></span><div><h3>Занятия для детей</h3><p>Бесплатные кружки и помощь с уроками для школьников.</p></div></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-users"/></svg></span><div><h3>Школа волонтёров</h3><p>Обучаем новых помощников: от первой встречи до самостоятельной работы.</p></div></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"/></svg></span><div><h3>Временное жильё</h3><p>Помогаем найти безопасное место на первые недели.</p></div></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg></span><div><h3>Летние смены</h3><p>Выездные смены для детей в течение лета.</p></div></li><li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-leaf"/></svg></span><div><h3>Эко-акции</h3><p>Субботники и сбор вторсырья вместе с жителями района.</p></div></li></ul></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+<article class="variant" id="features-alternating" data-family="features" data-composition="alternating">
+  <header><h3>Преимущества и программы · чередование фото и текста</h3><code>features / alternating</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>features</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "alternating"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>title</code> — заголовок секции</li><li><code>intro</code> — короткое вступление (необязательно)</li><li><code>items[] {title, text}</code> — 3–6 карточек</li><li><code>items[].icon</code> — ключ иконки (для <code>icon-list</code>)</li><li><code>items[].image {src, alt}</code> — фото (для <code>card-row</code> и <code>alternating</code>)</li><li><code>items[].link {label, href}</code> — ссылка «Подробнее» (необязательно)</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>каждая карточка — строка на всю ширину; фото чередуется слева и справа. Иконка не показывается.</dd>
+<dt>На телефоне</dt><dd>строки друг под другом, фото всегда над текстом.</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;features&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;alternating&quot;,
+    &quot;title&quot;: &quot;Что мы делаем&quot;,
+    &quot;intro&quot;: &quot;Три направления, которые помогают людям уже сейчас.&quot;,
+    &quot;items&quot;: [
+      {
+        &quot;title&quot;: &quot;Помощь семьям&quot;,
+        &quot;text&quot;: &quot;Продуктовые наборы…&quot;,
+        &quot;image&quot;: {
+          &quot;src&quot;: &quot;assets/ph-1.svg&quot;,
+          &quot;alt&quot;: &quot;…&quot;
+        }
+      },
+      &quot;…&quot;
+    ]
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-features" data-type="features" data-composition="alternating" data-bg="transparent">
+<div class="blk__bg" style="background-image:url(assets/ph-3.svg)"></div>
+<div class="blk__inner"><div class="section-head"><p class="eyebrow">Программы</p><h2>Что мы делаем</h2><p class="lead">Три направления, которые помогают людям уже сейчас.</p></div><div class="feat-alt"><div class="feat-alt__row"><div class="feat-alt__media"><img class="ph" src="assets/ph-1.svg" alt="Фото-заглушка"></div><div><h3>Помощь семьям</h3><p>Продуктовые наборы, вещи и срочная поддержка для семей с детьми.</p><a class="more" href="#">Подробнее →</a></div></div><div class="feat-alt__row"><div class="feat-alt__media"><img class="ph" src="assets/ph-2.svg" alt="Фото-заглушка"></div><div><h3>Занятия для детей</h3><p>Бесплатные кружки и помощь с уроками для школьников.</p><a class="more" href="#">Подробнее →</a></div></div><div class="feat-alt__row"><div class="feat-alt__media"><img class="ph" src="assets/ph-3.svg" alt="Фото-заглушка"></div><div><h3>Школа волонтёров</h3><p>Обучаем новых помощников: от первой встречи до самостоятельной работы.</p><a class="more" href="#">Подробнее →</a></div></div></div></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+</div></section>
+<section class="family" id="faq"><div class="wrap">
+<header><h2>3. FAQ</h2><p>Вопросы и ответы. 2 вида.</p><span class="chips key"><a class="chip" href="#faq-accordion">accordion</a><a class="chip" href="#faq-two-columns">two-columns</a></span></header>
+
+<article class="variant" id="faq-accordion" data-family="faq" data-composition="accordion">
+  <header><h3>FAQ · аккордеон</h3><code>faq / accordion</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>faq</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "accordion"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>title</code> — заголовок</li><li><code>intro</code> — вступление (необязательно)</li><li><code>items[] {question, answer}</code> — 4–10 вопросов</li><li><code>note {text, link}</code> — строка «Не нашли ответ?» (необязательно)</li><li><code>openFirst</code> — раскрыт ли первый вопрос (только <code>accordion</code>)</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>заголовок слева, вопросы справа; ответ раскрывается по клику (<code>&lt;details&gt;</code>, без скриптов).</dd>
+<dt>На телефоне</dt><dd>заголовок сверху, вопросы под ним на всю ширину.</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;faq&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;accordion&quot;,
+    &quot;title&quot;: &quot;Частые вопросы&quot;,
+    &quot;items&quot;: [
+      {
+        &quot;question&quot;: &quot;Кто может обратиться за помощью?&quot;,
+        &quot;answer&quot;: &quot;…&quot;
+      },
+      &quot;…&quot;
+    ],
+    &quot;note&quot;: {
+      &quot;text&quot;: &quot;Не нашли ответ?&quot;,
+      &quot;link&quot;: {
+        &quot;label&quot;: &quot;Напишите нам&quot;,
+        &quot;href&quot;: &quot;#contacts&quot;
+      }
+    },
+    &quot;openFirst&quot;: true
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-faq" data-type="faq" data-composition="accordion" data-bg="color">
+<div class="blk__bg" style="background-image:url(assets/ph-1.svg)"></div>
+<div class="blk__inner"><div class="faq-acc"><div><p class="eyebrow">Вопросы и ответы</p><h2>Частые вопросы</h2><p class="lead" style="margin-top:14px">Коротко о том, как мы работаем.</p><p class="faq-note">Не нашли ответ? <a href="#">Напишите нам</a></p></div><div><details open><summary>Кто может обратиться за помощью?</summary><p>Любая семья, которая оказалась в трудной ситуации. Справка о доходах не нужна: достаточно оставить заявку, и мы свяжемся с вами в течение двух рабочих дней.</p></details><details><summary>Помощь действительно бесплатная?</summary><p>Да. Все консультации, продукты и занятия для детей бесплатны. Мы работаем на пожертвования.</p></details><details><summary>Как стать волонтёром?</summary><p>Заполните короткую анкету на странице «Волонтёрам». Мы пригласим вас на встречу и расскажем о задачах.</p></details><details><summary>Куда уходят пожертвования?</summary><p>Основная часть идёт на программы помощи. Отчёты мы публикуем раз в квартал в разделе «Документы».</p></details><details><summary>Можно ли помочь вещами?</summary><p>Да, мы принимаем чистую одежду, игрушки и школьные принадлежности. Список и адреса приёма — в разделе «Как помочь».</p></details><details><summary>Работаете ли вы в других городах?</summary><p>Пока только в нашем регионе, но можем подсказать организации в соседних городах.</p></details></div></div></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+<article class="variant" id="faq-two-columns" data-family="faq" data-composition="two-columns">
+  <header><h3>FAQ · две колонки вопрос-ответ</h3><code>faq / two-columns</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>faq</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "two-columns"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>title</code> — заголовок</li><li><code>intro</code> — вступление (необязательно)</li><li><code>items[] {question, answer}</code> — 4–10 вопросов</li><li><code>note {text, link}</code> — строка «Не нашли ответ?» (необязательно)</li><li><code>openFirst</code> — раскрыт ли первый вопрос (только <code>accordion</code>)</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>все ответы видны сразу, без раскрытия; два столбца. Поле <code>openFirst</code> не используется, но хранится.</dd>
+<dt>На телефоне</dt><dd>одна колонка, вопросы подряд.</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;faq&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;two-columns&quot;,
+    &quot;title&quot;: &quot;Частые вопросы&quot;,
+    &quot;items&quot;: [
+      {
+        &quot;question&quot;: &quot;Кто может обратиться за помощью?&quot;,
+        &quot;answer&quot;: &quot;…&quot;
+      },
+      &quot;…&quot;
+    ],
+    &quot;note&quot;: {
+      &quot;text&quot;: &quot;Не нашли ответ?&quot;,
+      &quot;link&quot;: {
+        &quot;label&quot;: &quot;Напишите нам&quot;,
+        &quot;href&quot;: &quot;#contacts&quot;
+      }
+    }
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-faq" data-type="faq" data-composition="two-columns" data-bg="gradient">
+<div class="blk__bg" style="background-image:url(assets/ph-2.svg)"></div>
+<div class="blk__inner"><div class="section-head"><p class="eyebrow">Вопросы и ответы</p><h2>Частые вопросы</h2></div><div class="faq-cols"><div><h3>Кто может обратиться за помощью?</h3><p>Любая семья, которая оказалась в трудной ситуации. Справка о доходах не нужна: достаточно оставить заявку, и мы свяжемся с вами в течение двух рабочих дней.</p></div><div><h3>Помощь действительно бесплатная?</h3><p>Да. Все консультации, продукты и занятия для детей бесплатны. Мы работаем на пожертвования.</p></div><div><h3>Как стать волонтёром?</h3><p>Заполните короткую анкету на странице «Волонтёрам». Мы пригласим вас на встречу и расскажем о задачах.</p></div><div><h3>Куда уходят пожертвования?</h3><p>Основная часть идёт на программы помощи. Отчёты мы публикуем раз в квартал в разделе «Документы».</p></div><div><h3>Можно ли помочь вещами?</h3><p>Да, мы принимаем чистую одежду, игрушки и школьные принадлежности. Список и адреса приёма — в разделе «Как помочь».</p></div><div><h3>Работаете ли вы в других городах?</h3><p>Пока только в нашем регионе, но можем подсказать организации в соседних городах.</p></div></div><p class="faq-note">Не нашли ответ? <a href="#">Напишите нам</a></p></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+</div></section>
+<section class="family" id="cta"><div class="wrap">
+<header><h2>4. Контакты и призыв</h2><p>Семейство <code>cta</code>: баннер, контакты с формой, короткая форма. 3 вида.</p><span class="chips key"><a class="chip" href="#cta-banner">banner</a><a class="chip" href="#cta-contacts-form">contacts-form</a><a class="chip" href="#cta-inline-form">inline-form</a></span></header>
+
+<article class="variant" id="cta-banner" data-family="cta" data-composition="banner">
+  <header><h3>Контакты и призыв · баннер</h3><code>cta / banner</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>cta</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "banner"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>title</code> — призыв</li><li><code>text</code> — пояснение</li><li><code>primaryButton {label, href}</code> — главная кнопка</li><li><code>secondaryButton {label, href}</code> — вторая кнопка (необязательно)</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>по центру: заголовок, текст и 1–2 кнопки, формы нет. Подходит между разделами и перед подвалом.</dd>
+<dt>На телефоне</dt><dd>та же центровка, кнопки на всю ширину друг под другом.</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;cta&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;banner&quot;,
+    &quot;title&quot;: &quot;Каждый рубль — это чей-то обед&quot;,
+    &quot;text&quot;: &quot;…&quot;,
+    &quot;primaryButton&quot;: {
+      &quot;label&quot;: &quot;Сделать пожертвование&quot;,
+      &quot;href&quot;: &quot;#donate&quot;
+    },
+    &quot;secondaryButton&quot;: {
+      &quot;label&quot;: &quot;Стать волонтёром&quot;,
+      &quot;href&quot;: &quot;#volunteer&quot;
+    }
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-cta" data-type="cta" data-composition="banner" data-bg="photo-dark">
+<div class="blk__bg" style="background-image:url(assets/ph-2.svg)"></div>
+<div class="blk__inner"><div class="cta-banner"><h2>Каждый рубль — это чей-то обед</h2><p class="lead">Регулярные небольшие пожертвования помогают нам планировать помощь на месяцы вперёд.</p><div class="btns"><a class="btn btn--primary" href="#">Сделать пожертвование</a><a class="btn btn--ghost" href="#">Стать волонтёром</a></div></div></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+<article class="variant" id="cta-contacts-form" data-family="cta" data-composition="contacts-form">
+  <header><h3>Контакты и призыв · контакты и форма</h3><code>cta / contacts-form</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>cta</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "contacts-form"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>title, text</code> — заголовок и вступление</li><li><code>contacts[] {label, value, href}</code> — телефон, email, адрес</li><li><code>form.fields[] {name, label, type, required}</code> — поля формы</li><li><code>form.submitLabel</code> — текст кнопки</li><li><code>form.consent</code> — текст согласия на обработку данных</li><li><code>form.action</code> — куда отправляется (в каталоге не работает)</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>слева заголовок и контакты, справа карточка с формой.</dd>
+<dt>На телефоне</dt><dd>контакты сверху, форма под ними на всю ширину.</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;cta&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;contacts-form&quot;,
+    &quot;title&quot;: &quot;Свяжитесь с нами&quot;,
+    &quot;contacts&quot;: [
+      {
+        &quot;label&quot;: &quot;Телефон&quot;,
+        &quot;value&quot;: &quot;+7 (000) 000-00-00&quot;,
+        &quot;href&quot;: &quot;tel:+70000000000&quot;
+      }
+    ],
+    &quot;form&quot;: {
+      &quot;fields&quot;: [
+        {
+          &quot;name&quot;: &quot;name&quot;,
+          &quot;label&quot;: &quot;Ваше имя&quot;,
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;required&quot;: true
+        }
+      ],
+      &quot;submitLabel&quot;: &quot;Отправить заявку&quot;,
+      &quot;consent&quot;: &quot;Согласен(на) на обработку персональных данных&quot;
+    }
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-cta" data-type="cta" data-composition="contacts-form" data-bg="color">
+<div class="blk__bg" style="background-image:url(assets/ph-1.svg)"></div>
+<div class="blk__inner"><div class="cta-split"><div><p class="eyebrow">Контакты</p><h2>Свяжитесь с нами</h2><p class="lead" style="margin-top:14px">Оставьте заявку, и мы ответим в течение двух рабочих дней.</p>
+<ul class="contact-list"><li><small>Телефон</small>+7 (000) 000-00-00</li><li><small>Email</small>hello@example.org</li><li><small>Адрес</small>г. Пример, ул. Образцовая, 1</li></ul></div>
+<form class="form card"><label>Ваше имя<input type="text" placeholder="Анна"></label>
+<label>Телефон или email<input type="text" placeholder="+7 000 000-00-00"></label>
+<label>Сообщение<textarea placeholder="Расскажите, чем мы можем помочь"></textarea></label>
+<label class="consent"><input type="checkbox"> Согласен(на) на обработку персональных данных</label>
+<button class="btn btn--primary" type="submit">Отправить заявку</button></form></div></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+<article class="variant" id="cta-inline-form" data-family="cta" data-composition="inline-form">
+  <header><h3>Контакты и призыв · короткая форма в строку</h3><code>cta / inline-form</code></header>
+  <div class="spec"><dl>
+<dt>Семейство</dt><dd><code>cta</code></dd>
+<dt>Вид (ключ композиции)</dt><dd><code>data.composition = "inline-form"</code></dd>
+<dt>Поля содержимого</dt><dd><ul style="margin:0;padding-left:18px"><li><code>title, text</code> — заголовок и пояснение</li><li><code>form.placeholder</code> — подсказка в поле</li><li><code>form.submitLabel</code> — текст кнопки</li><li><code>form.note</code> — мелкий текст под полем</li></ul></dd>
+</dl><dl>
+<dt>Меняется при смене вида</dt><dd>остаётся одно поле и кнопка в строку: подписка на новости или быстрый звонок.</dd>
+<dt>На телефоне</dt><dd>поле и кнопка друг под другом.</dd>
+<dt>Фон</dt><dd>общий для всех блоков: <code>bg.type</code> = color / photo / photo-dark / gradient / transparent (переключатель справа вверху).</dd>
+<dt>Пример данных</dt><dd><details><summary>JSON</summary><pre>{
+  &quot;type&quot;: &quot;cta&quot;,
+  &quot;data&quot;: {
+    &quot;composition&quot;: &quot;inline-form&quot;,
+    &quot;title&quot;: &quot;Новости раз в месяц&quot;,
+    &quot;text&quot;: &quot;…&quot;,
+    &quot;form&quot;: {
+      &quot;placeholder&quot;: &quot;Ваш email&quot;,
+      &quot;submitLabel&quot;: &quot;Подписаться&quot;,
+      &quot;note&quot;: &quot;Без спама. Отписаться можно в любой момент.&quot;
+    }
+  },
+  &quot;section&quot;: {
+    &quot;bg&quot;: {
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;scheme&quot;: &quot;auto&quot;,
+    &quot;padding&quot;: &quot;m&quot;
+  }
+}</pre></details></dd>
+</dl></div>
+  <div class="stage">
+    <figure class="device desktop"><figcaption>Компьютер · контейнер шире 640 px</figcaption><div class="frame"><section class="blk blk-cta" data-type="cta" data-composition="inline-form" data-bg="gradient">
+<div class="blk__bg" style="background-image:url(assets/ph-3.svg)"></div>
+<div class="blk__inner"><div class="cta-inline"><div><h2>Новости раз в месяц</h2><p class="lead" style="margin-top:12px">Рассказываем, куда пошли пожертвования и что планируем.</p></div>
+<div><form class="inline-form"><input type="email" placeholder="Ваш email"><button class="btn btn--primary" type="submit">Подписаться</button></form><small>Без спама. Отписаться можно в любой момент.</small></div></div></div>
+</section></div></figure>
+    <figure class="device phone"><figcaption>Телефон · 390 px</figcaption><div class="frame"></div></figure>
+  </div>
+</article>
+</div></section>
+<div class="wrap foot">Прототип структуры. Каркас: <code>css/blocks.css</code> (токены, обёртка, блоки), <code>css/catalog.css</code> и <code>js/catalog.js</code> — только оформление страницы. Правила добавления семейств — в <a href="README.md">README.md</a>.</div>
+<script src="js/catalog.js"></script>
+</body></html>
