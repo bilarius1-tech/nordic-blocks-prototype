@@ -18,8 +18,8 @@ input,select,textarea{font:inherit;color:inherit}
 .phead .back:hover{background:#e5e8ef}
 .phead .nm{font-weight:600;font-size:14px}
 .phead .cd{color:#9aa3af;font-size:12px;margin-left:2px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:0 14px 6px;padding:3px;background:#f1f3f7;border-radius:9px}
-.tabs button{border:0;background:transparent;padding:7px 0;border-radius:7px;font-weight:500;color:#5b6472}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin:0 14px 6px;padding:3px;background:#f1f3f7;border-radius:9px}
+.tabs button{border:0;background:transparent;padding:7px 2px;font-size:12.5px;border-radius:7px;font-weight:500;color:#5b6472}
 .tabs button.on{background:#fff;color:#1f2430;box-shadow:0 1px 2px rgba(20,30,50,.15)}
 .pbody{flex:1;overflow:auto;padding:4px 14px 24px;scroll-behavior:smooth}
 .pfoot{border-top:1px solid #eceff4;padding:9px 14px;background:#fff}
@@ -205,6 +205,48 @@ input:focus,select:focus,textarea:focus{border-color:#3d5afe;box-shadow:0 0 0 3p
 .part{cursor:pointer}
 .card .part.el.sel::after,.card.el.sel::after{top:4px;left:4px;border-radius:4px}
 .part:empty::after{content:"(пусто)";color:#a0a8b5;font-size:12px}
+/* variants */
+.vrow{padding:0 14px 8px}
+.vcur{width:100%;display:flex;align-items:center;gap:10px;border:1px solid #dfe3ea;background:#fafbfc;border-radius:9px;padding:6px 8px}
+.vcur:hover{border-color:#3d5afe}
+.vlbl{color:#5b6472;font-size:12.5px}
+.vcur-in{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:500}
+.vcur-in svg{color:#9aa3af}
+.thumb{display:block;width:56px;height:38px;border-radius:5px;overflow:hidden;background:#eef1f5;border:1px solid #dfe3ea;flex:none}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.vcard{border:1px solid #dfe3ea;background:#fff;border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left}
+.vcard .thumb{width:100%;height:64px}
+.vcard:hover{border-color:#9fb0ff}
+.vcard.on{border-color:#3d5afe;box-shadow:0 0 0 2px rgba(61,90,254,.18)}
+.vcard-n{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px}
+.vchk{color:#3d5afe}
+/* hero variants */
+.hv-left{text-align:left}
+.hv-left .el{text-align:left!important}
+.hv-left .btns{justify-content:flex-start!important}
+.hv-left [data-el=chev]{display:none!important}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center}
+.split .hv,.split{text-align:left}
+.split .el:not(.nb){text-align:left!important}
+.split .btns{justify-content:flex-start!important}
+.split [data-el=chev]{display:none!important}
+.side-photo{border-radius:16px;overflow:hidden;min-height:280px;aspect-ratio:4/3;background:#dfe3ea}
+.side-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.blk.v-full{min-height:88vh!important;display:flex;flex-direction:column;justify-content:center}
+.blk.v-split .bgl,.blk.v-split>span{display:none}
+.blk.v-split{background:#fff}
+/* carousel */
+.car-wrap{position:relative}
+.car-arr{position:absolute;top:50%;transform:translateY(-50%);z-index:4;border:0;border-radius:50%;background:#fff;color:#1f2430;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:1.4em;line-height:1;display:grid;place-items:center;padding:0 0 3px}
+.car-arr.prev{left:-14px}.car-arr.next{right:-14px}
+.car-dots{display:flex;justify-content:center;gap:7px;margin-top:14px}
+.car-dot{width:9px;height:9px;border-radius:50%;border:0;background:#c3c9d4;padding:0}
+.car-dot.on{background:#3d5afe}
+.lv-carousel{scrollbar-width:none}.lv-carousel::-webkit-scrollbar{display:none}
+@keyframes appearFade{from{opacity:0}to{opacity:1}}
+@keyframes appearUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.blk.anim-fade .blk-in{animation:appearFade 1s ease both}
+.blk.anim-up .blk-in{animation:appearUp .9s ease both}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -327,7 +369,7 @@ function mk(){
      sub:T([20,18,16],[30,28,24],400,C('#FFFFFF',90),'center',[0,0,32,0]),
      b1:BTN(['#14213D','#F2A93B','#F2A93B'],['#14213D','#FFFFFF','#FFFFFF'],0),
      b2:BTN(['#FFFFFF',null,'#FFFFFF'],['#14213D','#FFFFFF','#FFFFFF'],2),
-     chev:{vis:[true,true,true],size:40,color:C('#FFFFFF'),bounce:true,m:[40,0,0,0]}}};
+     chev:{vis:[true,true,true],size:40,color:C('#FFFFFF'),bounce:true,m:[40,0,0,0]}},anim:'none'};
  hero.d.bg.image.src=SAMPLES[0][1];
  hero.d.b2.n.bg=C('#FFFFFF',0);
  const logos={
@@ -342,18 +384,19 @@ function mk(){
      lsub:T([17,16,15],[26,24,22],400,C('#4a5468'),'center',[0,0,32,0]),
      icard:PL(true,{pad:[20,20,20,20]}),
      items:{cols:[4,3,2],gapX:16,gapY:16,pad:[0,10,0,10],zoomClick:false},
+     carousel:{auto:false,interval:4,loop:true,arrows:true,arrowSize:36,dots:true,step:'one'},
      iimage:{vis:[true,true,true],kind:'icon',radiusUnit:'%',radius:50,w:64,h:64,m:[0,0,16,0],fit:'contain',pos:[50,50],bg:C('#000000',0),border:{on:false,color:C('#D6DAE1'),width:1,style:'solid'},sh:{on:false,x:0,y:4,blur:12,spread:0,color:C('#000000',15)}},
      iname:T([18,17,16],[23,22,22],500,C('#000000',70),'center',[0,0,3,0]),
      irole:T([13,13,13],[16,16,16],400,C('#000000',40),'center',[0,0,3,0]),
      itext:T([17,16,15],[26,24,22],400,C("#000000"),"center",[0,0,24,0])}};
  return{hero,logos};
 }
-const S=Object.assign({device:'d',tab:'content',cur:null,sel:null,open:{},itemOpen:null,sub:null,part:null,bst:{b1:'n',b2:'n'}},mk());
+const S=Object.assign({device:'d',tab:'content',cur:null,sel:null,open:{},itemOpen:null,vopen:false,sub:null,part:null,bst:{b1:'n',b2:'n'}},mk());
 const DEF=mk();
 /* Схема: блок только объявляет свои элементы; панель и превью строятся из определений типов (TYPES, ниже) */
 const BLOCKS={
- hero:{name:'Герой',code:'hero-01',els:[['hplate','plate','Подложка',{wraps:['title','sub','b1','b2']}],['title','text','Заголовок',{tag:1}],['sub','text','Подзаголовок',{multi:1}],['b1','button','Кнопка #1'],['b2','button','Кнопка #2'],['chev','media','Шеврон']]},
- logos:{name:'Партнёры',code:'logos-02',els:[['ltitle','text','Заголовок',{tag:1}],['lsub','text','Подзаголовок',{multi:1}],['items','list','Партнёры',{card:'icard',parts:['iimage','itext','iname','irole']}],['icard','plate','Карточка',{inner:1}],['iimage','media','Изображение',{inner:1,item:'image'}],['itext','text','Текст',{inner:1,item:'text'}],['iname','text','Имя',{inner:1,item:'name'}],['irole','text','Должность',{inner:1,item:'role'}]]}
+ hero:{name:'Герой',code:'hero-01',variant:'center',features:['anim'],variants:[['center','По центру','center'],['left','Текст слева','left'],['split','Текст и фото рядом','split'],['full','На всю высоту с фото','full']],els:[['hplate','plate','Подложка',{wraps:['title','sub','b1','b2']}],['title','text','Заголовок',{tag:1}],['sub','text','Подзаголовок',{multi:1}],['b1','button','Кнопка #1'],['b2','button','Кнопка #2'],['chev','media','Шеврон']]},
+ logos:{name:'Партнёры',code:'logos-02',variant:'grid',features:['carousel'],variants:[['grid','Сетка','grid'],['carousel','Карусель','carousel'],['rows','Список','rows']],els:[['ltitle','text','Заголовок',{tag:1}],['lsub','text','Подзаголовок',{multi:1}],['items','list','Партнёры',{card:'icard',parts:['iimage','itext','iname','irole']}],['icard','plate','Карточка',{inner:1}],['iimage','media','Изображение',{inner:1,item:'image'}],['itext','text','Текст',{inner:1,item:'text'}],['iname','text','Имя',{inner:1,item:'name'}],['irole','text','Должность',{inner:1,item:'role'}]]}
 };
 const EL={};Object.entries(BLOCKS).forEach(([blk,b])=>b.els.forEach(([id,type,label,o])=>EL[id]={blk,id,type,label,o:o||{}}));
 const DI=()=>({d:0,t:1,m:2}[S.device]);
@@ -387,7 +430,7 @@ function contentLink(b,k){const A_=ACT[b.action]||ACT.url;let f='';
  if(A_.nt)f+=row('Открывать в новой вкладке',tgl(`${k}.newtab`));
  return f}
 function btnContent(id){const k=`${S.cur}.c.${id}`,b=getp(k);
- return contentLink(b,k)+stk('Цель в метрике',txt(`${k}.goal`,'например, click_help'))+`<div class="hint">Событие уйдёт в Яндекс.Метрику при нажатии.</div><button class="link" data-act="goto" data-el="${id}">Настроить оформление кнопки →</button>`}
+ return contentLink(b,k)+`<button class="link" data-act="goto" data-el="${id}">Настроить оформление кнопки →</button>`}
 const ALT_HINT='<div class="hint">Описание картинки для поисковиков и незрячих</div>';
 function altFields(k,isIcon){let h=stk('Alt-текст',txt(k+'.alt'))+ALT_HINT;if(isIcon)h+=row('Декоративная (alt не нужен)',tgl(k+'.decorative'));return h}
 function mediaContent(id){const k=`${S.cur}.c.${id}`,c=getp(k);let f=row('Вид',seg(`${k}.kind`,[['icon','Иконка'],['image','Изображение']]));
@@ -397,7 +440,8 @@ function mediaContent(id){const k=`${S.cur}.c.${id}`,c=getp(k);let f=row('Вид
  f+=stk('Ссылка (например, якорь следующего блока)',txt(`${k}.url`,'#next'));
  return f+`<button class="link" data-act="goto" data-el="${id}">Настроить оформление →</button>`}
 function seoBody(){const has=BLOCKS[S.cur].els.some(e=>e[3]&&e[3].tag);return (has?row('Тег для заголовка',sel(`${S.cur}.c.tag`,[['h1','h1'],['h2','h2'],['h3','h3'],['div','div']])):'')}
-function advBody(){return stk('CSS-класс',txt(`${S.cur}.c.cls`,'Укажите имя класса'))+stk('Якорь блока (id)',txt(`${S.cur}.c.anchor`,'например, about'))+`<div class="hint">Ссылка на блок: #${esc(getp(S.cur+'.c.anchor')||'якорь')}</div>`}
+function cssBody(){return stk('CSS-класс',txt(`${S.cur}.c.cls`,'Укажите имя класса'))}
+function anchorBody(){return stk('Якорь блока (id)',txt(`${S.cur}.c.anchor`,'например, about'))+`<div class="hint">Ссылка на блок: #${esc(getp(S.cur+'.c.anchor')||'якорь')}</div>`}
 function listContent(id){const P=`${S.cur}.c.${id}`,items=getp(P),e=EL[id],parts=e.o.parts||[],card=e.o.card;
  const partKeys={};
  parts.forEach(pid=>{partKeys[EL[pid].o.item]=pid});
@@ -414,11 +458,25 @@ ${card?row('Свой цвет карточки',tgl(k+'.d.card.useBg'))+(it.d.ca
 <div class="hint">Шрифты, размеры и цвета текстов: <button class="link" data-act="goto" data-el="${id}">Дизайн списка →</button></div>
 <div class="mini"><button type="button" data-act="item-dup" data-id="${it.id}" data-list="${P}">${I.copy} Дублировать</button><button type="button" class="danger" data-act="item-del" data-id="${it.id}" data-list="${P}">${I.trash} Удалить</button></div></div>`:''}</div>`}).join('')}</div><button type="button" class="addbtn" data-act="item-add" data-list="${P}">${I.plus} Добавить элемент</button>${row('Увеличивать по клику',tgl(`${S.cur}.d.${id}.zoomClick`))}`}
 
+function goalsBody(){const bs=BLOCKS[S.cur].els.filter(e=>e[1]==='button');if(!bs.length)return '<div class="hint">В этом блоке нет кнопок.</div>';return bs.map(([id,,label])=>stk(label,txt(`${S.cur}.c.${id}.goal`,'например, click_help'))).join('')+'<div class="hint">Событие уйдёт в Яндекс.Метрику при нажатии кнопки.</div>'}
+const yn=(p)=>seg(p,[[true,'Да'],[false,'Нет']]);
+const FEATURES={
+ anim:{title:'Анимация появления',show:()=>true,body:()=>row('Анимация',seg('hero.d.anim',[['none','Нет'],['fade','Плавно'],['up','Снизу']]))},
+ carousel:{title:'Карусель',show:()=>BLOCKS.logos.variant==='carousel',body:()=>{const p='logos.d.carousel',c=getp(p);let h=row('Автопрокрутка',yn(p+'.auto'));
+  if(c.auto)h+=row('Интервал, сек',num(p+'.interval',{unit:'с',min:1}));
+  h+=row('Бесконечная прокрутка',yn(p+'.loop'))+row('Стрелки',yn(p+'.arrows'));
+  if(c.arrows)h+=row('Размер стрелок',num(p+'.arrowSize',{unit:'px',min:16}));
+  h+=row('Точки',yn(p+'.dots'))+row('Перелистывать по',seg(p+'.step',[['one','1'],['row','ряд']]));
+  return h}}
+};
+function moreTab(){let h='';
+ for(const f of (BLOCKS[S.cur].features||[])){const F=FEATURES[f];if(F&&F.show())h+=acc('m:f:'+f,F.title,F.body)}
+ return h+acc('m:anchor','Якорь',anchorBody)+acc('m:seo','SEO',seoBody)+acc('m:css','CSS-класс',cssBody)+acc('m:goals','Аналитика',goalsBody)}
 function contentTab(){let h='';
  for(const [id,type,label,o] of BLOCKS[S.cur].els){const T_=TYPES[type];if(!T_.content)continue;
   if(T_.inline)h+=T_.content(id,o,label);
   else h+=acc('c:'+id,label,()=>T_.content(id,o),type==='list'?`<span class="badge">${getp(`${S.cur}.c.${id}`).length}</span>`:'')}
- return h+acc('c:seo','SEO',seoBody)+acc('c:adv','Дополнительно',advBody)}
+ return h}
 
 function blockBody(){const k=S.cur+'.d.block',b=getp(k);
  let h=row('Высота блока',sel(k+'.hmode',[['auto','Автоматическая'],['screen','Почти на весь экран'],['custom','Своя']],'s',true));
@@ -502,13 +560,27 @@ function designTab(){let h='';
  for(const [id,type,label,o] of BLOCKS[S.cur].els){if(o&&o.inner)continue;h+=acc('d:'+id,label,()=>TYPES[type].design(id))}
  return h}
 
+function thumb(kind){const bar=(w,h=5,c='#aeb6c3',r=2)=>`<i style="display:block;width:${w};height:${h}px;background:${c};border-radius:${r}px"></i>`;
+ const btn=(w=18)=>`<i style="display:block;width:${w}px;height:9px;background:#7c8798;border-radius:3px"></i>`;
+ const img=(st)=>`<i style="display:block;background:linear-gradient(135deg,#b9c4d3,#8d9bb0);border-radius:3px;${st}"></i>`;
+ let inner='';
+ if(kind==='center')inner=`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:center;height:100%">${bar('70%',6,'#8d97a7')}${bar('50%')}<div style="display:flex;gap:4px">${btn()}${btn()}</div></div>`;
+ if(kind==='left')inner=`<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;justify-content:center;height:100%;padding-left:6px">${bar('60%',6,'#8d97a7')}${bar('45%')}<div style="display:flex;gap:4px">${btn()}${btn()}</div></div>`;
+ if(kind==='split')inner=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;height:100%;align-items:center;padding:4px"><div style="display:flex;flex-direction:column;gap:4px">${bar('90%',6,'#8d97a7')}${bar('70%')}${btn()}</div>${img('height:100%')}</div>`;
+ if(kind==='full')inner=`<div style="position:relative;height:100%">${img('position:absolute;inset:0;border-radius:0')}<div style="position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;width:60%">${bar('90%',6,'#fff')}${bar('70%',5,'#e6eaf0')}${btn()}</div></div>`;
+ if(kind==='grid')inner=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;height:100%;padding:4px">${[0,1,2].map(()=>`<div style="background:#fff;border:1px solid #c9d0db;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px"><i style="width:10px;height:10px;border-radius:50%;background:#b9c4d3;display:block"></i>${bar('60%',3)}</div>`).join('')}</div>`;
+ if(kind==='carousel')inner=`<div style="display:flex;gap:4px;height:100%;padding:4px 4px 4px 4px;overflow:hidden;align-items:stretch">${[0,1,2,3].map(n=>`<div style="flex:0 0 34%;background:#fff;border:1px solid #c9d0db;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;${n===3?'opacity:.5':''}"><i style="width:10px;height:10px;border-radius:50%;background:#b9c4d3;display:block"></i>${bar('60%',3)}</div>`).join('')}</div>`;
+ if(kind==='rows')inner=`<div style="display:flex;flex-direction:column;gap:3px;height:100%;padding:4px">${[0,1,2].map(()=>`<div style="flex:1;background:#fff;border:1px solid #c9d0db;border-radius:3px;display:flex;align-items:center;gap:4px;padding:0 4px"><i style="width:8px;height:8px;border-radius:50%;background:#b9c4d3;display:block"></i>${bar('55%',3)}</div>`).join('')}</div>`;
+ return `<span class="thumb">${inner}</span>`}
+function variantRow(){const b=BLOCKS[S.cur];if(!b.variants)return'';const cur=b.variants.find(v=>v[0]===b.variant)||b.variants[0];
+ return `<div class="vrow"><button type="button" class="vcur" data-act="vtoggle"><span class="vlbl">Вариант блока</span><span class="vcur-in">${thumb(cur[2])}<span class="vname">${cur[1]}</span>${I.chev}</span></button>${S.vopen?`<div class="vgrid">${b.variants.map(v=>`<button type="button" class="vcard ${v[0]===b.variant?'on':''}" data-variant="${v[0]}">${thumb(v[2])}<span class="vcard-n">${v[1]}${v[0]===b.variant?'<b class="vchk">✓</b>':''}</span></button>`).join('')}</div>`:''}</div>`}
 function renderPanel(keep=true){
  const sc=keep?($('.pbody',panel)||{}).scrollTop:0;
  if(!S.cur){panel.innerHTML=`<div class="empty"><b>Настройки блока</b>Нажмите кнопку «Настроить блок» в левом верхнем углу блока справа. Или щёлкните по заголовку, кнопке или шеврону, чтобы сразу настроить этот элемент.<div class="btns"><button data-act="open" data-blk="hero">Открыть блок «Герой»</button><button data-act="open" data-blk="logos">Открыть блок «Партнёры»</button></div></div>`;return}
  const b=BLOCKS[S.cur];
  panel.innerHTML=`<div class="phead"><button class="back" data-act="close" title="Закрыть панель">${I.back}</button><span class="nm">${b.name}</span><span class="cd">${b.code}</span></div>
- <div class="tabs"><button data-tab="content" class="${S.tab==='content'?'on':''}">Контент</button><button data-tab="design" class="${S.tab==='design'?'on':''}">Дизайн</button></div>
- <div class="pbody">${S.tab==='content'?contentTab():designTab()}</div>
+ ${variantRow()}<div class="tabs"><button data-tab="content" class="${S.tab==='content'?'on':''}">Контент</button><button data-tab="design" class="${S.tab==='design'?'on':''}">Дизайн</button><button data-tab="more" class="${S.tab==='more'?'on':''}">Дополнительно</button></div>
+ <div class="pbody">${S.tab==='content'?contentTab():S.tab==='more'?moreTab():designTab()}</div>
  ${S.tab==='design'?`<div class="pfoot"><button class="link" data-act="reset">Сбросить дизайн блока</button></div>`:''}`;
  const pb=$('.pbody',panel);if(pb&&sc){pb.style.scrollBehavior='auto';pb.scrollTop=sc;pb.style.scrollBehavior=''}
 }
@@ -527,7 +599,8 @@ function bgHtml(bg,alt){let h='';const ov=f=>{const c=filterCss(f);return c?`<di
  return`<div class="bgl">${h}</div>`+(bg.type==='video'?`<span style="position:absolute;right:12px;bottom:10px;z-index:2;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:5px;font-size:11px">▶ фон-видео</span>`:'')}
 function blockOpen(k){const d=S[k].d,i=DI(),b=d.block;let st=`padding:${quadCss(b.pad)};`;
  if(b.hmode==='screen')st+='min-height:600px;display:flex;flex-direction:column;justify-content:center;';else if(b.hmode==='custom')st+=`min-height:${nz(b.hpx)}px;display:flex;flex-direction:column;justify-content:center;`;
- return`<section class="blk ${S.cur===k?'active':''} ${b.vis[i]?'':'blk-hidden'}" data-blk="${k}" style="${st}">${bgHtml(d.bg,S[k].c.alt)}<div class="blk-tools"><button type="button" class="edit-blk">${I.gear} Настроить блок</button><button type="button" class="edit-bg">Изменить фон блока</button></div><div class="blk-in" style="width:100%;max-width:${nz(b.width,960)}px">`}
+ const an=k==='hero'&&S.hero.d.anim&&S.hero.d.anim!=='none'?' anim-'+S.hero.d.anim:'';
+ return`<section id="${esc(S[k].c.anchor||'')}" class="blk${an} ${esc(S[k].c.cls||'')} ${S.cur===k?'active':''} ${b.vis[i]?'':'blk-hidden'}" data-blk="${k}" style="${st}">${bgHtml(d.bg,S[k].c.alt)}<div class="blk-tools"><button type="button" class="edit-blk">${I.gear} Настроить блок</button><button type="button" class="edit-bg">Изменить фон блока</button></div><div class="blk-in" style="width:100%;max-width:${nz(b.width,960)}px">`}
 const blockClose='</div></section>';
 const shadowCss=sh=>sh&&sh.on?`${nz(sh.x)}px ${nz(sh.y)}px ${nz(sh.blur)}px ${nz(sh.spread)}px ${colCss(sh.color)}`:'none';
 const borderCss=b=>b&&b.on?`${nz(b.width)}px ${b.style} ${colCss(b.color)}`:'0';
@@ -547,7 +620,11 @@ const RENDER={
   const byKey={};parts.forEach(pid=>byKey[EL[pid].o.item]=pid);
   const partEl=(pid,inner,extra='')=>{const pe=EL[pid],dk=pe.o.item;const hidden=visGhost(`${blk}.d.${pid}.vis`,i);const itsel=S.selItem!=null&&S.part===pid;
    return inner(hidden,itsel)};
-  return`<div ${elAttr(id,'grid')} style="grid-template-columns:repeat(${Math.max(1,nz(d.cols[i],1))},minmax(0,1fr));column-gap:${nz(d.gapX)}px;row-gap:${nz(d.gapY)}px">`+L.map((x,idx)=>{
+  const lv=V(blk);const lay=lv==='carousel'?`display:flex;overflow-x:auto;gap:${nz(d.gapX)}px;scroll-snap-type:x mandatory;padding-bottom:8px`:lv==='rows'?`display:flex;flex-direction:column;gap:${nz(d.gapY)}px`:`display:grid;grid-template-columns:repeat(${Math.max(1,nz(d.cols[i],1))},minmax(0,1fr));column-gap:${nz(d.gapX)}px;row-gap:${nz(d.gapY)}px`;
+  const co=S[blk].d.carousel||{};const dup=lv==='carousel'&&co.loop&&L.length>1;
+  const LX=dup?L.concat(L):L;
+  const cols=Math.max(1,nz(d.cols[i],1));
+  let track=`<div ${elAttr(id,'grid lv-'+lv)} data-car="${lv==='carousel'?blk:''}" style="${lay}">`+LX.map((x,idx)=>{
    const lp=`${P}.${idx}`;
    let inner='';
    for(const pid of parts){const pe=EL[pid];
@@ -555,7 +632,13 @@ const RENDER={
      inner+=`<div style="display:flex;justify-content:center;margin:${quadCss(m.m)}"><span class="el part${visGhost(`${blk}.d.${pid}.vis`,i)}${S.sub===pid||S.sel===pid?' sel':''}" data-part-el="${pid}" data-label="${pe.label}" style="display:inline-flex;align-items:center;justify-content:center;overflow:hidden;width:${nz(m.w,64)}px;height:${nz(m.h,64)}px;border-radius:${nz(m.radius)}${ru};background:${colCss(bgc)};border:${borderCss(m.border)};box-shadow:${shadowCss(m.sh)};color:#1F6F8B"${x.img?'':(x.decorative?' aria-hidden="true"':` role="img" aria-label="${esc(x.alt||'')}"`)}>${x.img?`<img src="${esc(x.img)}" alt="${esc(x.alt||'')}" style="width:100%;height:100%;object-fit:${m.fit};object-position:${nz(m.pos[0],50)}% ${nz(m.pos[1],50)}%;pointer-events:none">`:glyph(x.glyph,Math.round(Math.min(nz(m.w,64),nz(m.h,64))*.5))}</span></div>`}
     else{const t=S[blk].d[pid],key=pe.o.item;inner+=`<div class="el part${visGhost(`${blk}.d.${pid}.vis`,i)}${S.sub===pid||S.sel===pid?' sel':''}" data-part-el="${pid}" data-label="${pe.label}" style="${ttext(t,i)}">${esc(x[key])}</div>`}}
    const cvis=visGhost(`${blk}.d.${card}.vis`,i);
-   return`<div class="card el${cvis} ${S.sub===card||S.sel===card?'sel':''} ${S.selItem===x.id&&!S.part?'itemsel':''}" data-el="${card}" data-label="${EL[card].label}" data-item="${x.id}" data-list="${P}" data-idx="${idx}" style="${plateCss(pl,true)}padding:${quadCss(d.pad)};${pl.on&&x.d.card.useBg?`background:${colCss(x.d.card.bg)};`:''}display:flex;flex-direction:column;align-items:center;justify-content:flex-start">${inner}</div>`}).join('')+'</div>'}
+   return`<div class="card el${cvis} ${S.sub===card||S.sel===card?'sel':''} ${S.selItem===x.id&&!S.part?'itemsel':''}" data-el="${card}" data-label="${EL[card].label}" data-item="${x.id}" data-list="${P}" data-idx="${idx}" style="${plateCss(pl,true)}padding:${quadCss(d.pad)};${pl.on&&x.d.card.useBg?`background:${colCss(x.d.card.bg)};`:''}display:flex;flex-direction:${lv==='rows'?'row':'column'};${lv==='rows'?'align-items:center;text-align:left;gap:16px;':'align-items:center;justify-content:flex-start;'}${lv==='carousel'?`flex:0 0 calc((100% - ${(Math.max(1,nz(d.cols[i],1))-1)*nz(d.gapX)}px)/${Math.max(1,nz(d.cols[i],1))});scroll-snap-align:start;`:''}">${lv==='rows'?inner.replace(/justify-content:center;/g,'justify-content:flex-start;'):inner}</div>`}).join('')+'</div>';
+  if(lv!=='carousel')return track;
+  const as=nz(co.arrowSize,36);
+  const arrow=(dir)=>co.arrows?`<button type="button" class="car-arr ${dir}" data-car-go="${dir==='prev'?-1:1}" data-car-blk="${blk}" aria-label="${dir==='prev'?'Назад':'Вперёд'}" style="width:${as}px;height:${as}px">${dir==='prev'?'‹':'›'}</button>`:'';
+  const pages=co.step==='row'?Math.max(1,Math.ceil(L.length/cols)):L.length;
+  const dots=co.dots?`<div class="car-dots">${Array.from({length:pages},(_,n)=>`<button type="button" class="car-dot ${n===0?'on':''}" data-car-dot="${n}" data-car-blk="${blk}" aria-label="Слайд ${n+1}"></button>`).join('')}</div>`:'';
+  return `<div class="car-wrap">${arrow('prev')}${track}${arrow('next')}</div>${dots}`}
 };
 function topIds(blk){const hid=new Set();BLOCKS[blk].els.forEach(([id,t,l,o])=>{if(o&&o.wraps)o.wraps.forEach(w=>hid.add(w));if(o&&o.inner)hid.add(id)});return BLOCKS[blk].els.map(e=>e[0]).filter(i=>!hid.has(i))}
 function renderEls(blk,ids){let o='';const ta=(BLOCKS[blk].els.find(e=>e[1]==='text')||[])[0];
@@ -563,14 +646,23 @@ function renderEls(blk,ids){let o='';const ta=(BLOCKS[blk].els.find(e=>e[1]==='t
   if(e.type==='button'){let g='';while(n<ids.length&&EL[ids[n]].type==='button'){g+=btnHtml(blk,ids[n]);n++}n--;o+=`<div class="btns" style="justify-content:${ALIGN[ta?S[blk].d[ta].align:'center']}">${g}</div>`;continue}
   o+=RENDER[e.type](blk,id)}
  return o}
-function renderBlock(blk){return blockOpen(blk)+renderEls(blk,topIds(blk))+blockClose}
+const V=blk=>BLOCKS[blk].variant||'';
+function sidePhoto(blk){const bg=S[blk].d.bg,src=bg.type==='image'&&bg.image.src?bg.image.src:(bg.type==='video'&&bg.video.poster?bg.video.poster:SAMPLES[0][1]);return `<div class="side-photo" role="img" aria-label=""><img src="${esc(src)}" alt=""></div>`}
+function renderBlock(blk){const v=V(blk);let inner,extra='';
+ if(blk==='hero'&&v==='split'){inner=`<div class="split">${renderEls(blk,topIds(blk))}${sidePhoto(blk)}</div>`;extra=' v-split'}
+ else if(blk==='hero'&&(v==='left'||v==='center')){inner=`<div class="hv hv-${v}">${renderEls(blk,topIds(blk))}</div>`;extra=' v-'+v}
+ else if(blk==='hero'&&v==='full'){inner=`<div class="hv hv-left v-full-in">${renderEls(blk,topIds(blk))}</div>`;extra=' v-full'}
+ else inner=renderEls(blk,topIds(blk));
+ let o=blockOpen(blk)+inner+blockClose;
+ if(extra)o=o.replace('class="blk ','class="blk '+extra.trim()+' ');
+ return o}
 const WID={d:'100%',t:'768px',m:'375px'};
 function renderPreview(){stage.style.width=WID[S.device];stage.style.maxWidth='100%';stage.innerHTML=Object.keys(BLOCKS).map(renderBlock).join('')}
 function markSel(){$$('.card',stage).forEach(c=>c.classList.toggle('itemsel',+c.dataset.item===S.selItem));$$('[data-el]',stage).forEach(el=>el.classList.toggle('sel',el.dataset.el===S.sel));$$('.nb',stage).forEach(el=>el.classList.toggle('force-h',S.sel===el.dataset.el&&S.bst[el.dataset.el]==='h'))}
 function markActive(){$$('.blk',stage).forEach(b=>b.classList.toggle('active',b.dataset.blk===S.cur))}
 let stT1,stT2;
 function status(){const s=$('#status');s.textContent='Сохранение…';s.classList.add('busy');clearTimeout(stT1);stT1=setTimeout(()=>{s.textContent='✓ Изменения сохранены';s.classList.remove('busy')},450)}
-function changed(){renderPreview();status()}
+function changed(){renderPreview();status();carAuto()}
 const DL={d:'Компьютер · на всю ширину',t:'Планшет · 768 px',m:'Телефон · 375 px'};
 function setDevice(d){S.device=d;$$('#devsw button').forEach(b=>b.classList.toggle('on',b.dataset.dev===d));$('#devlbl').textContent=DL[d];renderPreview();const cur=DI();$$('[data-di]',panel).forEach(e=>e.classList.toggle('cur',+e.dataset.di===cur))}
 
@@ -601,6 +693,7 @@ stage.addEventListener('focusout',e=>{if(e.target.isContentEditable){e.target.re
 
 /* ============ panel events ============ */
 function act(a,x){const id=+x.dataset.id;
+ if(a==='vtoggle'){S.vopen=!S.vopen;renderPanel();return}
  if(a==='open')return openBlock(x.dataset.blk,'content');
  if(a==='subback'){const pl=parentList(S.sub);S.sub=null;S.sel=pl;S.open=pl?{['d:'+pl]:true}:{};renderPanel(false);markSel();return}
  if(a==='close'){S.cur=null;S.sel=null;S.sub=null;renderPanel(false);markSel();markActive();return}
@@ -615,7 +708,7 @@ function act(a,x){const id=+x.dataset.id;
  if(a==='item-dup'){const i=L.findIndex(v=>v.id===id),n=Object.assign(clone(L[i]),{id:++uid});n.name+=' (копия)';L.splice(i+1,0,n);S.itemOpen=n.id;renderPanel();changed()}
 }
 panel.addEventListener('click',e=>{const t=e.target;let x;
- if(x=t.closest('[data-tab]')){S.tab=x.dataset.tab;S.sub=null;renderPanel(false);return}
+ if(x=t.closest('[data-tab]')){S.tab=x.dataset.tab;S.sub=null;S.vopen=false;renderPanel(false);return}
  if(x=t.closest('[data-tacc]')){const k=x.dataset.tacc;S.open[k]=!S.open[k];renderPanel();return}
  if(x=t.closest('[data-seg]')){const p=x.dataset.seg;setp(p,JSON.parse(x.dataset.v));if(p.endsWith('.glyph'))setp(p.replace(/glyph$/,'img'),'');renderPanel();changed();if(p.startsWith('bst.'))markSel();return}
  if(x=t.closest('[data-tog]')){const p=x.dataset.tog;setp(p,!getp(p));renderPanel();changed();return}
@@ -623,6 +716,7 @@ panel.addEventListener('click',e=>{const t=e.target;let x;
  if(x=t.closest('[data-ip]')){openImg(x.dataset.ip,x);return}
  if(x=t.closest('[data-clear]')){setp(x.dataset.clear,'');renderPanel();changed();return}
  if(x=t.closest('[data-sub]')){openSub(x.dataset.sub);return}
+ if(x=t.closest('[data-variant]')){BLOCKS[S.cur].variant=x.dataset.variant;renderPanel();changed();return}
  if(x=t.closest('[data-act]'))act(x.dataset.act,x);
 });
 function syncAll(except){$$('[data-allof]',panel).forEach(i=>{if(i===except)return;const a=getp(i.dataset.allof),same=a.every(v=>nz(v)===nz(a[0]));i.value=same?nz(a[0]):'';const u=i.nextElementSibling;if(u)u.textContent=same?'px':''})}
@@ -689,6 +783,22 @@ function syncColor(path,force,except){const c=getp(path);
 document.addEventListener('mousedown',e=>{if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('[data-sw],[data-ip]'))closePop()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.isContentEditable){if(!pop.hidden)closePop();else if(S.sel){S.sel=null;markSel();renderPanel()}}});
 
+
+/* carousel behaviour */
+function carTrack(blk){return document.querySelector(`#stage [data-car="${blk}"]`)}
+function carStepPx(blk,tr){const co=S[blk].d.carousel,cards=[...tr.children];if(!cards.length)return 0;const gap=nz(S[blk].d.items.gapX);const w=cards[0].getBoundingClientRect().width+gap;return co.step==='row'?w*Math.max(1,nz(S[blk].d.items.cols[DI()],1)):w}
+function carOrigWidth(tr){const n=S.logos.c.items.length,cards=[...tr.children];if(cards.length<=n||!n)return tr.scrollWidth;return cards[n].offsetLeft-cards[0].offsetLeft}
+function carGo(blk,dir){const tr=carTrack(blk);if(!tr)return;const co=S[blk].d.carousel,st=carStepPx(blk,tr);let target=tr.scrollLeft+dir*st;const ow=carOrigWidth(tr);
+ if(co.loop){if(target>=ow-1&&dir>0){ }  if(dir<0&&tr.scrollLeft<=1){tr.scrollLeft+=ow;target=tr.scrollLeft-st} if(dir>0&&target>tr.scrollWidth-tr.clientWidth+1){tr.scrollLeft-=ow;target=tr.scrollLeft+st}}
+ else target=clamp(target,0,tr.scrollWidth-tr.clientWidth);
+ tr.scrollTo({left:target,behavior:'smooth'})}
+function carSyncDots(blk){const tr=carTrack(blk);if(!tr)return;const dots=$$(`[data-car-dot][data-car-blk="${blk}"]`,stage);if(!dots.length)return;const st=carStepPx(blk,tr)||1;let idx=Math.round(tr.scrollLeft/st)%dots.length;dots.forEach((d,n)=>d.classList.toggle('on',n===idx))}
+stage.addEventListener('click',e=>{const a=e.target.closest('[data-car-go]');if(a){carGo(a.dataset.carBlk,+a.dataset.carGo);return}
+ const d=e.target.closest('[data-car-dot]');if(d){const blk=d.dataset.carBlk,tr=carTrack(blk);tr.scrollTo({left:carStepPx(blk,tr)*(+d.dataset.carDot),behavior:'smooth'})}});
+stage.addEventListener('scroll',e=>{const tr=e.target.closest&&e.target.closest('[data-car]');if(tr&&tr.dataset.car){const blk=tr.dataset.car,co=S[blk].d.carousel;if(co.loop){const ow=carOrigWidth(tr);if(tr.scrollLeft>=ow)tr.scrollLeft-=ow}carSyncDots(blk)}},true);
+let carTimer=null;
+function carAuto(){clearInterval(carTimer);const co=S.logos.d.carousel;if(BLOCKS.logos.variant==='carousel'&&co.auto)carTimer=setInterval(()=>{const tr=carTrack('logos');if(!tr)return;if(!co.loop&&tr.scrollLeft>=tr.scrollWidth-tr.clientWidth-2){tr.scrollTo({left:0,behavior:'smooth'});return}carGo('logos',1)},Math.max(1,nz(co.interval,4))*1000)}
+
 /* ============ misc ============ */
 let toastT;
 function toast(msg,label,fn){const t=$('#toast');t.innerHTML=`<span>${msg}</span>${label?`<button type="button">${label}</button>`:''}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000);
@@ -699,7 +809,7 @@ const TN={text:'Текст',button:'Кнопка',media:'Медиа',list:'Сп�
 $('#schema').textContent=JSON.stringify(Object.fromEntries(Object.entries(BLOCKS).map(([k,b])=>[k+' ('+b.name+')',b.els.map(e=>TN[e[1]]+' «'+e[2]+'»'+(e[3]&&e[3].wraps?' — оборачивает: '+e[3].wraps.join(', '):'')+(e[3]&&e[3].card?' — карточка: '+e[3].card:''))])),null,1);
 $('#types').innerHTML=Object.entries({'Текст':'шрифт, начертание, размер/интервалы ×3 устройства, цвет, выравнивание, отступы, видимость','Кнопка':'всё из «Текст» + радиус, ширина, высота, отступы, «Обычное / При наведении», ссылка, цель','Медиа':'шеврон: иконка/размер/цвет/анимация; изображение в карточке: иконка или фото, радиус (px или %), ширина, высота, внешний отступ, масштабирование, позиция, цвет фона, граница, тень','Список':'(уровень списка) количество элементов в ряд ×3 устройства, отступы сбоку и снизу у элемента, внутренний отступ у элементов; внутри карточки — элементы: изображение (Медиа), текст, имя, должность (Текст), сама карточка (Подложка)','Подложка':'видимость, заливка (цвет или градиент), радиус, высота, внутренние отступы, «Граница контейнера» (цвет, толщина, стиль), «Тень контейнера» (цвет, X, Y, размытие, распространение), ширина','Блок':'высота, ширина, отступы, видимость, фон (цвет, градиент, картинка, видео)'}).map(([k,v])=>`<li><b>${k}</b>: ${v}</li>`).join('');
 $('#noteX').onclick=()=>$('#note').hidden=true;
-renderPanel(false);renderPreview();
+renderPanel(false);renderPreview();carAuto();
 window.__S=S;
 })();
 </script>
