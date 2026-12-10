@@ -193,6 +193,18 @@ input:focus,select:focus,textarea:focus{border-color:#3d5afe;box-shadow:0 0 0 3p
 .card [data-part]{cursor:pointer;border-radius:6px}
 .card [data-part]:hover{outline:2px solid rgba(61,90,254,.55);outline-offset:3px}
 .card.itemsel{outline:2px solid #3d5afe;outline-offset:3px}
+.subs{display:grid;gap:6px}
+.subs button{display:flex;align-items:center;gap:8px;border:0;background:#f1f3f7;border-radius:8px;padding:10px 12px;font-weight:600;text-align:left}
+.subs button:hover{background:#e7ebf7;color:#3d5afe}
+.subs button .ti{margin-left:auto;font-weight:400;font-size:11px;color:#8a93a1}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px 0}
+.two>div>label{display:block;color:#5b6472;font-size:12.5px;margin-bottom:4px}
+.two .nw{width:100%}
+.subbody{padding-top:2px}
+.part{cursor:pointer}
+.card .part.el.sel::after,.card.el.sel::after{top:4px;left:4px;border-radius:4px}
+.part:empty::after{content:"(пусто)";color:#a0a8b5;font-size:12px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -299,9 +311,10 @@ const BTN=(n,h,bw)=>({vis:[true,true,true],font:'sys',weight:600,size:[18,17,16]
   n:{text:C(n[0]),bg:C(n[1]||'#FFFFFF',n[1]?100:0),border:C(n[2]),sh:{on:false,y:4,blur:14,color:C('#000000',25)}},
   h:{text:C(h[0]),bg:C(h[1]),border:C(h[2]),sh:{on:true,y:6,blur:18,color:C('#000000',30)}}});
 const VALS=o=>Object.assign(Object.fromEntries(Object.entries(ACT).map(([k,v])=>[k,v.def])),o);
-const PL=(on,o={})=>Object.assign({on,fill:'color',color:C('#FFFFFF'),grad:{angle:135,from:C('#FFFFFF'),to:C('#E8EEF2')},radius:14,border:{on:false,color:C('#D6DAE1'),width:1,style:'solid'},sh:{on:false,y:6,blur:20,color:C('#000000',12)},pad:[20,20,20,20],w:null},o);
+const PL=(on,o={})=>Object.assign({on,vis:[true,true,true],fill:'color',color:C('#FFFFFF'),grad:{angle:135,from:C('#FFFFFF'),to:C('#E8EEF2')},radius:14,h:null,border:{on:false,color:C('#D6DAE1'),width:1,style:'solid'},sh:{on:false,x:0,y:6,blur:20,spread:0,color:C('#000000',12)},pad:[20,20,20,20],w:null},o);
 let uid=10;
-const IDS=()=>({icon:C('#1F6F8B'),useBg:false,bg:C('#FFFFFF')});
+const IDS=()=>({image:{bg:C('#1F6F8B',12)},name:{},role:{},text:{},card:{}});
+const OV=(x)=>({image:{useBg:false,bg:C('#FFFFFF',12)},name:{},role:{},text:{},card:{useBg:false,bg:C('#FFFFFF')}});
 function mk(){
  const hero={
   c:{title:'Помогаем тем, кто рядом',sub:'Фонд «Тёплый дом» уже восемь лет поддерживает семьи, которым нужна помощь: еда, жильё и забота.\nПрисоединяйтесь — вместе мы можем больше.',
@@ -319,24 +332,28 @@ function mk(){
  hero.d.b2.n.bg=C('#FFFFFF',0);
  const logos={
   c:{ltitle:'Нас поддерживают',lsub:'Организации и люди, которые помогают нам помогать другим.',tag:'h2',items:[
-     {id:1,name:'Фонд «Добрые люди»',glyph:'heart',link:'https://example.org/1',newtab:true,img:'',d:IDS()},
-     {id:2,name:'Городская библиотека',glyph:'book',link:'',newtab:false,img:'',d:IDS()},
-     {id:3,name:'Эко-центр «Лист»',glyph:'leaf',link:'',newtab:false,img:'',d:IDS()},
-     {id:4,name:'Клуб волонтёров',glyph:'users',link:'',newtab:false,img:'',d:IDS()}],cls:'',anchor:'partners',alt:''},
+     {id:1,name:'Фонд «Добрые люди»',role:'Учредитель проекта',text:'Помогают продуктами для семей в трудной ситуации.',glyph:'heart',link:'https://example.org/1',newtab:true,img:'',d:IDS()},
+     {id:2,name:'Городская библиотека',role:'Образование',text:'Передают фонду книги и проводят встречи для детей.',glyph:'book',link:'',newtab:false,img:'',d:IDS()},
+     {id:3,name:'Эко-центр «Лист»',role:'Экология',text:'Организуют субботники и уроки о природе.',glyph:'leaf',link:'',newtab:false,img:'',d:IDS()},
+     {id:4,name:'Клуб волонтёров',role:'Волонтёрство',text:'Приезжают на выезды и помогают в приюте.',glyph:'users',link:'',newtab:false,img:'',d:IDS()}],cls:'',anchor:'partners',alt:''},
   d:{block:{hmode:'auto',hpx:400,width:960,pad:[72,24,72,24],vis:[true,true,true]},
      bg:BGD('color',C('#F4F1EA')),
      ltitle:T([32,28,24],[40,36,30],700,C('#14213D'),'center',[0,0,12,0]),
      lsub:T([17,16,15],[26,24,22],400,C('#4a5468'),'center',[0,0,32,0]),
      icard:PL(true,{pad:[20,20,20,20]}),
-     items:{cols:[4,3,2],gap:16,color:C('#14213D'),size:15,icon:46}}};
+     items:{cols:[4,3,2],gapX:16,gapY:16,pad:[0,10,0,10],zoomClick:false},
+     iimage:{vis:[true,true,true],kind:'icon',radiusUnit:'%',radius:50,w:64,h:64,m:[0,0,16,0],fit:'contain',pos:[50,50],bg:C('#000000',0),border:{on:false,color:C('#D6DAE1'),width:1,style:'solid'},sh:{on:false,x:0,y:4,blur:12,spread:0,color:C('#000000',15)}},
+     iname:T([18,17,16],[23,22,22],500,C('#000000',70),'center',[0,0,3,0]),
+     irole:T([13,13,13],[16,16,16],400,C('#000000',40),'center',[0,0,3,0]),
+     itext:T([17,16,15],[26,24,22],400,C("#000000"),"center",[0,0,24,0])}};
  return{hero,logos};
 }
-const S=Object.assign({device:'d',tab:'content',cur:null,sel:null,open:{},itemOpen:null,bst:{b1:'n',b2:'n'}},mk());
+const S=Object.assign({device:'d',tab:'content',cur:null,sel:null,open:{},itemOpen:null,sub:null,part:null,bst:{b1:'n',b2:'n'}},mk());
 const DEF=mk();
 /* Схема: блок только объявляет свои элементы; панель и превью строятся из определений типов (TYPES, ниже) */
 const BLOCKS={
  hero:{name:'Герой',code:'hero-01',els:[['hplate','plate','Подложка',{wraps:['title','sub','b1','b2']}],['title','text','Заголовок',{tag:1}],['sub','text','Подзаголовок',{multi:1}],['b1','button','Кнопка #1'],['b2','button','Кнопка #2'],['chev','media','Шеврон']]},
- logos:{name:'Партнёры',code:'logos-02',els:[['ltitle','text','Заголовок',{tag:1}],['lsub','text','Подзаголовок',{multi:1}],['items','list','Партнёры',{card:'icard'}],['icard','plate','Подложка карточки',{inner:1}]]}
+ logos:{name:'Партнёры',code:'logos-02',els:[['ltitle','text','Заголовок',{tag:1}],['lsub','text','Подзаголовок',{multi:1}],['items','list','Партнёры',{card:'icard',parts:['iimage','itext','iname','irole']}],['icard','plate','Карточка',{inner:1}],['iimage','media','Изображение',{inner:1,item:'image'}],['itext','text','Текст',{inner:1,item:'text'}],['iname','text','Имя',{inner:1,item:'name'}],['irole','text','Должность',{inner:1,item:'role'}]]}
 };
 const EL={};Object.entries(BLOCKS).forEach(([blk,b])=>b.els.forEach(([id,type,label,o])=>EL[id]={blk,id,type,label,o:o||{}}));
 const DI=()=>({d:0,t:1,m:2}[S.device]);
@@ -356,7 +373,7 @@ function devvis(p){const a=getp(p);return`<div class="dv">${[I.mon,I.tab,I.pho].
 function tri(p,o={}){const cur=DI();return`<div class="tri">${[0,1,2].map(i=>`<div data-di="${i}" class="${i===cur?'cur':''}"><span class="ic">${DEVI[i]}</span>${num(p+'.'+i,{unit:o.unit||'',min:o.min,max:o.max,step:o.step,title:['Компьютер','Планшет','Телефон'][i]})}</div>`).join('')}</div>`}
 function quad(p,lb=['Верх','Право','Низ','Лево']){const a=getp(p),same=a.every(v=>nz(v)===nz(a[0]));return`<div class="row" style="min-height:30px;padding:0"><label>Все стороны</label><div class="ctl"><span class="nw"><input type="number" data-allof="${p}" min="0" value="${same?nz(a[0]):''}" placeholder="Mixed" title="Одно значение для всех сторон. Mixed — стороны разные"><i>${same?'px':''}</i></span></div></div><div class="quad">${[0,1,2,3].map(i=>`<div>${num(p+'.'+i,{min:0})}<small>${lb[i]}</small></div>`).join('')}</div>`}
 function color(p){const c=getp(p);return`<div class="cf" data-cf="${p}"><button type="button" class="sw" data-sw="${p}" style="--c:${colCss(c)}" title="Выбрать цвет"></button><input type="text" data-ci="h" value="${c.h.toUpperCase()}" maxlength="7" spellcheck="false"><span class="sp"></span><input type="number" data-ci="a" min="0" max="100" value="${c.a}"><em>%</em></div>`}
-function range(p,max,unit='px'){const v=nz(getp(p));return`<div class="rng"><input type="range" ${A(p,'n')} min="0" max="${max}" value="${v}">${num(p,{unit,min:0})}</div>`}
+function range(p,max,unit='px',step){const v=nz(getp(p));return`<div class="rng"><input type="range" ${A(p,'n')} min="0" max="${max}" step="${step||1}" value="${v}">${num(p,{unit,min:0,step})}</div>`}
 function imgp(p){const s=getp(p);return`<div class="imgp"><span class="th" style="${s?`background-image:${url(s)}`:''}"></span><button type="button" class="pk" data-ip="${p}">${s?'Заменить изображение':'Выбрать изображение'}</button>${s?`<button type="button" class="x" data-clear="${p}" title="Убрать">${I.x}</button>`:''}</div>`}
 function acc(key,title,body,extra=''){const o=!!S.open[key];const el=key.startsWith('d:')&&S.sel===key.slice(2);return`<section class="acc ${o?'open':''} ${el?'cur':''}" data-acc="${key}"><header data-tacc="${key}"><span>${title}</span>${extra}<i>${I.chev}</i></header>${o?`<div class="accb">${body()}</div>`:''}</section>`}
 
@@ -378,9 +395,21 @@ function mediaContent(id){const k=`${S.cur}.c.${id}`,c=getp(k);let f=row('Вид
  return f+`<button class="link" data-act="goto" data-el="${id}">Настроить оформление →</button>`}
 function seoBody(){const has=BLOCKS[S.cur].els.some(e=>e[3]&&e[3].tag);return (has?row('Тег для заголовка',sel(`${S.cur}.c.tag`,[['h1','h1'],['h2','h2'],['h3','h3'],['div','div']])):'')+stk('Alt фонового изображения',txt(`${S.cur}.c.alt`,'Что изображено на фоне'))}
 function advBody(){return stk('CSS-класс',txt(`${S.cur}.c.cls`,'Укажите имя класса'))+stk('Якорь блока (id)',txt(`${S.cur}.c.anchor`,'например, about'))+`<div class="hint">Ссылка на блок: #${esc(getp(S.cur+'.c.anchor')||'якорь')}</div>`}
-function listContent(id){const P=`${S.cur}.c.${id}`,items=getp(P);
+function listContent(id){const P=`${S.cur}.c.${id}`,items=getp(P),e=EL[id],parts=e.o.parts||[],card=e.o.card;
+ const partKeys={};
+ parts.forEach(pid=>{partKeys[EL[pid].o.item]=pid});
  return`<div class="list">${items.map((it,i)=>{const o=S.itemOpen===it.id,k=`${P}.${i}`;
-  return`<div class="li ${o?'open':''}" data-id="${it.id}" data-list="${P}"><div class="lih"><span class="grip" data-grip title="Перетащить">${I.grip}</span><span class="thumb">${it.img?`<img src="${esc(it.img)}" alt="">`:glyph(it.glyph,18)}</span><span class="liname">${i+1}. ${esc(it.name)}</span><button type="button" data-act="item-open" data-id="${it.id}" data-list="${P}" title="Настройки элемента">${I.gear}</button></div>${o?`<div class="lib"><div class="sub" style="margin-top:6px">Содержимое</div>${stk('Название',txt(k+'.name'))}${stk('Ссылка',txt(k+'.link','https://…'))}${row('Открывать в новой вкладке',tgl(k+'.newtab'))}<div class="stk"><label>Иконка</label><div class="glyphs">${Object.keys(GLY).map(g=>`<button type="button" data-seg="${k}.glyph" data-v='"${g}"' class="${it.glyph===g&&!it.img?'on':''}">${glyph(g,18)}</button>`).join('')}</div></div>${stk('Или своё изображение',imgp(k+'.img'))}<div class="sub">Оформление этого элемента</div>${row('Цвет значка',color(k+'.d.icon'))}${row('Свой цвет карточки',tgl(k+'.d.useBg'))}${it.d.useBg?row('Цвет карточки',color(k+'.d.bg')):''}<div class="mini"><button type="button" data-act="item-dup" data-id="${it.id}" data-list="${P}">${I.copy} Дублировать</button><button type="button" class="danger" data-act="item-del" data-id="${it.id}" data-list="${P}">${I.trash} Удалить</button></div></div>`:''}</div>`}).join('')}</div><button type="button" class="addbtn" data-act="item-add" data-list="${P}">${I.plus} Добавить элемент</button><div class="hint" style="margin-top:8px">Общее оформление списка: <button class="link" data-act="goto" data-el="${id}">Дизайн →</button></div>`}
+  return`<div class="li ${o?'open':''}" data-id="${it.id}" data-list="${P}"><div class="lih"><span class="grip" data-grip title="Перетащить">${I.grip}</span><span class="thumb">${it.img?`<img src="${esc(it.img)}" alt="">`:glyph(it.glyph,18)}</span><span class="liname">${i+1}. ${esc(it.name)}</span><button type="button" data-act="item-open" data-id="${it.id}" data-list="${P}" title="Настройки элемента">${I.gear}</button></div>${o?`<div class="lib">
+${partKeys.image?`<div class="sub">Изображение</div><div class="stk"><label>Иконка</label><div class="glyphs">${Object.keys(GLY).map(g=>`<button type="button" data-seg="${k}.glyph" data-v='"${g}"' class="${it.glyph===g&&!it.img?'on':''}">${glyph(g,18)}</button>`).join('')}</div></div>${stk('Или своё изображение',imgp(k+'.img'))}`:''}
+${partKeys.text?`<div class="sub">Текст</div>${stk('',area(k+'.text',3))}`:''}
+${partKeys.name?`<div class="sub">Имя / название</div>${stk('',txt(k+'.name'))}`:''}
+${partKeys.role?`<div class="sub">Должность</div>${stk('',txt(k+'.role'))}`:''}
+<div class="sub">Ссылка</div>${stk('',txt(k+'.link','https://…'))}${row('Открывать в новой вкладке',tgl(k+'.newtab'))}
+<div class="sub">Оформление этого элемента</div>
+${partKeys.image?row('Свой цвет фона изображения',tgl(k+'.d.image.useBg'))+(it.d.image.useBg?row('Цвет фона изображения',color(k+'.d.image.bg')):''):''}
+${card?row('Свой цвет карточки',tgl(k+'.d.card.useBg'))+(it.d.card.useBg?row('Цвет карточки',color(k+'.d.card.bg')):''):''}
+<div class="hint">Шрифты, размеры и цвета текстов: <button class="link" data-act="goto" data-el="${id}">Дизайн списка →</button></div>
+<div class="mini"><button type="button" data-act="item-dup" data-id="${it.id}" data-list="${P}">${I.copy} Дублировать</button><button type="button" class="danger" data-act="item-del" data-id="${it.id}" data-list="${P}">${I.trash} Удалить</button></div></div>`:''}</div>`}).join('')}</div><button type="button" class="addbtn" data-act="item-add" data-list="${P}">${I.plus} Добавить элемент</button>${row('Увеличивать по клику',tgl(`${S.cur}.d.${id}.zoomClick`))}`}
 
 function contentTab(){let h='';
  for(const [id,type,label,o] of BLOCKS[S.cur].els){const T_=TYPES[type];if(!T_.content)continue;
@@ -419,31 +448,55 @@ function btnBody(id){const p=S.cur+'.d.'+id,st=S.bst[id],q=p+'.'+st;
   +row('Цвет текста',color(q+'.text'))+row('Цвет фона',color(q+'.bg'))+row('Цвет границы',color(q+'.border'))+row('Тень',tgl(q+'.sh.on'));
  if(getp(q+'.sh.on'))h+=row('Смещение по Y',num(q+'.sh.y',{unit:'px'}))+row('Размытие',num(q+'.sh.blur',{unit:'px',min:0}))+row('Цвет тени',color(q+'.sh.color'));
  return h+`</div><div class="hint">Настройки состояния относятся только к выбранной вкладке выше.</div>`}
-function mediaDesign(id){const p=S.cur+'.d.'+id;return row('Показывать на',devvis(p+'.vis'))+row('Размер',num(p+'.size',{unit:'px',min:8}))+row('Цвет',color(p+'.color'))+row('Покачивание',tgl(p+'.bounce'))+stk('Внешние отступы, px',quad(p+'.m'))}
-function listDesign(id){const p=S.cur+'.d.'+id,card=EL[id].o.card;return stk('Колонок в ряду',tri(p+'.cols',{min:1,max:8}))+row('Расстояние между элементами',num(p+'.gap',{unit:'px',min:0}))+row('Размер значка / картинки',num(p+'.icon',{unit:'px',min:16}))+row('Размер названия',num(p+'.size',{unit:'px',min:8}))+row('Цвет названия',color(p+'.color'))+(card?`<div class="hint" style="margin-top:6px">Фон, рамка и отступы карточки: <button class="link" data-act="goto" data-el="${card}">Подложка карточки →</button></div>`:'')+`<div class="hint">Содержимое и свойства каждого элемента: <button class="link" data-act="goto-list" data-el="${id}">вкладка «Контент» →</button></div>`}
-function plateBody(id){const p=S.cur+'.d.'+id,d=getp(p);let h=row('Показывать подложку',tgl(p+'.on'));
- if(!d.on)return h+'<div class="hint">Подложка выключена: фон, рамка и тень под содержимым не рисуются.</div>';
+function mediaDesign(id){if(EL[id].o.item)return imageBody(id);const p=S.cur+'.d.'+id;return row('Показывать на',devvis(p+'.vis'))+row('Размер',num(p+'.size',{unit:'px',min:8}))+row('Цвет',color(p+'.color'))+row('Покачивание',tgl(p+'.bounce'))+stk('Внешние отступы, px',quad(p+'.m'))}
+function listDesign(id){const p=S.cur+'.d.'+id,e=EL[id],card=e.o.card,parts=e.o.parts||[];
+ let h=stk('Количество элементов в ряд',tri(p+'.cols',{min:1,max:8}))
+  +`<div class="row"><label>Отступ сбоку у элемента</label><div class="ctl">${num(p+'.gapX',{unit:'px',min:0})}</div></div>`
+  +row('Отступ снизу у элемента',num(p+'.gapY',{unit:'px',min:0}))
+  +stk('Внутренний отступ у элементов, px',quad(p+'.pad'))
+  +`<div class="hint">«Отступ сбоку у элемента» добавлен сверх Craftum: там виден только «Отступ снизу у элемента».</div>`;
+ const subs=[...(card?[card]:[]),...parts];
+ if(subs.length)h+=`<div class="sub">Дизайн каждого элемента карточки</div><div class="subs">${subs.map(sid=>`<button type="button" data-sub="${sid}"><span>${EL[sid].label}</span><span class="ti">${TYPES[EL[sid].type].tname||''}</span>${I.gear}</button>`).join('')}</div><div class="hint">Каждый текст (текст, имя, должность) настраивается одним и тем же набором «Текст».</div>`;
+ return h}
+function borderSh(p,shadowLabel){let h=row('Граница контейнера',seg(p+'.border.on',[[false,'Нет'],[true,'Да']]));
+ if(getp(p+'.border.on'))h+=row('Цвет',color(p+'.border.color'))+`<div class="row"><label>Толщина</label><div class="ctl" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${num(p+'.border.width',{unit:'px',min:0})}${sel(p+'.border.style',[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted']])}</div></div>`;
+ h+=row(shadowLabel||'Тень контейнера',seg(p+'.sh.on',[[false,'Нет'],[true,'Да']]));
+ if(getp(p+'.sh.on'))h+=row('Цвет',color(p+'.sh.color'))+`<div class="two"><div><label>X позиция</label>${num(p+'.sh.x',{unit:'px'})}</div><div><label>Y позиция</label>${num(p+'.sh.y',{unit:'px'})}</div><div><label>Размытие</label>${num(p+'.sh.blur',{unit:'px',min:0})}</div><div><label>Распространение</label>${num(p+'.sh.spread',{unit:'px'})}</div></div>`;
+ return h}
+function plateBody(id){const p=S.cur+'.d.'+id,d=getp(p),wrap=!!EL[id].o.wraps;let h='';
+ if(wrap){h+=row('Показывать подложку',tgl(p+'.on'));if(!d.on)return h+'<div class="hint">Подложка выключена: фон, рамка и тень под содержимым не рисуются.</div>'}
+ h+=row('Видимость',devvis(p+'.vis'));
  h+=row('Заливка',seg(p+'.fill',[['color','Цвет'],['gradient','Градиент']]));
  if(d.fill==='color')h+=row('Цвет фона',color(p+'.color'));
  else h+=row('Угол',num(p+'.grad.angle',{unit:'°',min:0,max:360}))+row('Начальный цвет',color(p+'.grad.from'))+row('Конечный цвет',color(p+'.grad.to'));
- h+=row('Радиус углов',range(p+'.radius',60))+row('Граница',tgl(p+'.border.on'));
- if(d.border.on)h+=row('Цвет границы',color(p+'.border.color'))+row('Толщина',num(p+'.border.width',{unit:'px',min:0}))+row('Стиль',sel(p+'.border.style',[['solid','Сплошная'],['dashed','Пунктир'],['dotted','Точки']]));
- h+=row('Тень',tgl(p+'.sh.on'));
- if(d.sh.on)h+=row('Смещение по Y',num(p+'.sh.y',{unit:'px'}))+row('Размытие',num(p+'.sh.blur',{unit:'px',min:0}))+row('Цвет тени',color(p+'.sh.color'));
- return h+stk('Внутренние отступы, px',quad(p+'.pad'))+row('Ширина',num(p+'.w',{unit:'px',min:0,ph:'авто'}))}
+ h+=stk('Радиус углов',range(p+'.radius',80))+row('Высота',num(p+'.h',{unit:'px',min:0,ph:'авто'}));
+ h+=stk('Внутренний отступ, px',quad(p+'.pad'));
+ h+=borderSh(p);
+ return h+row('Ширина',num(p+'.w',{unit:'px',min:0,ph:'авто'}))}
+function imageBody(id){const p=S.cur+'.d.'+id,d=getp(p);let h=row('Показывать на',devvis(p+'.vis'));
+ h+=row('Вид',seg(p+'.kind',[['icon','Иконка'],['image','Фото']]));
+ h+=stk('Радиус углов',`<div class="rng"><input type="range" ${A(p+'.radius','n')} min="0" max="${d.radiusUnit==='%'?50:200}" value="${d.radius}">${num(p+'.radius',{unit:d.radiusUnit,min:0})}${seg(p+'.radiusUnit',[['px','px'],['%','%']])}</div>`);
+ h+=`<div class="two"><div><label>Ширина</label>${num(p+'.w',{unit:'px',min:8})}</div><div><label>Высота</label>${num(p+'.h',{unit:'px',min:8})}</div></div>`;
+ h+=stk('Внешний отступ, px',quad(p+'.m'));
+ h+=row('Масштабирование изображения',seg(p+'.fit',[['contain','Вписать'],['cover','Заполнить']]));
+ h+=`<div class="row"><label>Позиция (X / Y, %)</label><div class="ctl" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${num(p+'.pos.0',{unit:'%',min:0,max:100})}${num(p+'.pos.1',{unit:'%',min:0,max:100})}</div></div>`;
+ h+=row('Цвет фона',color(p+'.bg'))+borderSh(p);
+ return h}
 /* Типы элементов: набор контролов каждого типа описан один раз и работает в любом блоке */
 const TYPES={
- text:{inline:1,content:(id,o)=>stk(EL[id].label,o.multi?area(`${S.cur}.c.${id}`,3):txt(`${S.cur}.c.${id}`)),design:id=>textBody(S.cur+'.d.'+id)},
- button:{content:id=>btnContent(id),design:id=>btnBody(id)},
- media:{content:id=>mediaContent(id),design:id=>mediaDesign(id)},
- list:{content:id=>listContent(id),design:id=>listDesign(id)},
- plate:{design:id=>plateBody(id)}
+ text:{tname:'Текст',inline:1,content:(id,o)=>stk(EL[id].label,o.multi?area(`${S.cur}.c.${id}`,3):txt(`${S.cur}.c.${id}`)),design:id=>textBody(S.cur+'.d.'+id)},
+ button:{tname:'Кнопка',content:id=>btnContent(id),design:id=>btnBody(id)},
+ media:{tname:'Медиа',content:id=>mediaContent(id),design:id=>mediaDesign(id)},
+ list:{tname:'Список',content:id=>listContent(id),design:id=>listDesign(id)},
+ plate:{tname:'Подложка',design:id=>plateBody(id)}
 };
 
+function parentList(id){for(const [k,b] of Object.entries(BLOCKS))for(const [lid,t,l,o] of b.els)if(t==='list'&&(o.card===id||(o.parts||[]).includes(id)))return lid;return null}
 function designTab(){let h='';
+ if(S.sub&&EL[S.sub]){const e=EL[S.sub],pl=parentList(S.sub);return `<div class="crumb"><button data-act="subback">← ${pl?EL[pl].label:'К блоку'}</button><span><b>${e.label}</b> · тип «${TYPES[e.type].tname}»</span></div>`+`<div class="subbody">${TYPES[e.type].design(S.sub)}</div>`}
  if(S.sel)h+=`<div class="crumb"><button data-act="toblock">← К блоку</button><span>Выбран элемент: <b>${EL[S.sel].label}</b></span></div>`;
  h+=acc('d:block','Блок',blockBody)+acc('d:bg','Фон блока',bgBody);
- for(const [id,type,label] of BLOCKS[S.cur].els)h+=acc('d:'+id,label,()=>TYPES[type].design(id));
+ for(const [id,type,label,o] of BLOCKS[S.cur].els){if(o&&o.inner)continue;h+=acc('d:'+id,label,()=>TYPES[type].design(id))}
  return h}
 
 function renderPanel(keep=true){
@@ -473,8 +526,11 @@ function blockOpen(k){const d=S[k].d,i=DI(),b=d.block;let st=`padding:${quadCss(
  if(b.hmode==='screen')st+='min-height:600px;display:flex;flex-direction:column;justify-content:center;';else if(b.hmode==='custom')st+=`min-height:${nz(b.hpx)}px;display:flex;flex-direction:column;justify-content:center;`;
  return`<section class="blk ${S.cur===k?'active':''} ${b.vis[i]?'':'blk-hidden'}" data-blk="${k}" style="${st}">${bgHtml(d.bg,S[k].c.alt)}<div class="blk-tools"><button type="button" class="edit-blk">${I.gear} Настроить блок</button><button type="button" class="edit-bg">Изменить фон блока</button></div><div class="blk-in" style="width:100%;max-width:${nz(b.width,960)}px">`}
 const blockClose='</div></section>';
-function plateCss(d,cell){if(!d||!d.on)return'';const bg=d.fill==='gradient'?`linear-gradient(${nz(d.grad.angle)}deg,${colCss(d.grad.from)},${colCss(d.grad.to)})`:colCss(d.color);
- return`background:${bg};border-radius:${nz(d.radius)}px;border:${d.border.on?`${nz(d.border.width)}px ${d.border.style} ${colCss(d.border.color)}`:'0'};box-shadow:${d.sh.on?`0 ${nz(d.sh.y)}px ${nz(d.sh.blur)}px ${colCss(d.sh.color)}`:'none'};padding:${quadCss(d.pad)};${d.w?`width:${d.w}px;max-width:100%;${cell?'justify-self:center;':'margin-left:auto;margin-right:auto;'}`:''}`}
+const shadowCss=sh=>sh&&sh.on?`${nz(sh.x)}px ${nz(sh.y)}px ${nz(sh.blur)}px ${nz(sh.spread)}px ${colCss(sh.color)}`:'none';
+const borderCss=b=>b&&b.on?`${nz(b.width)}px ${b.style} ${colCss(b.color)}`:'0';
+function plateCss(d,cell){if(!d||!d.on||(d.vis&&!d.vis[DI()]))return'';const bg=d.fill==='gradient'?`linear-gradient(${nz(d.grad.angle)}deg,${colCss(d.grad.from)},${colCss(d.grad.to)})`:colCss(d.color);
+ return`background:${bg};border-radius:${nz(d.radius)}px;border:${borderCss(d.border)};box-shadow:${shadowCss(d.sh)};padding:${quadCss(d.pad)};${d.h?`min-height:${nz(d.h)}px;`:''}${d.w?`width:${d.w}px;max-width:100%;${cell?'justify-self:center;':'margin-left:auto;margin-right:auto;'}`:''}`}
+function visGhost(p,i){const v=getp(p);return v&&!v[i]?' ghost':''}
 function btnHtml(blk,id){const b=S[blk].d[id],c=S[blk].c[id],i=DI(),sh=s=>s.on?`0 ${nz(s.y)}px ${nz(s.blur)}px ${colCss(s.color)}`:'none';
  const st=tfont(b,i)+`justify-content:${ALIGN[b.align]};text-align:${b.align};padding:${quadCss(b.pad)};border-radius:${nz(b.radius)}px;border-width:${nz(b.bw)}px;margin:${quadCss(b.m)};${b.w?`width:${b.w}px;`:''}${b.h?`height:${b.h}px;`:''}`
   +`--tc:${colCss(b.n.text)};--bg:${colCss(b.n.bg)};--bc:${colCss(b.n.border)};--sh:${sh(b.n.sh)};--tch:${colCss(b.h.text)};--bgh:${colCss(b.h.bg)};--bch:${colCss(b.h.border)};--shh:${sh(b.h.sh)};`;
@@ -484,9 +540,19 @@ const RENDER={
  text:(blk,id)=>{const o=EL[id].o,d=S[blk].d[id],c=S[blk].c,tag=o.tag?c.tag:'div',i=DI();return`<${tag} ${elAttr(id)} style="${ttext(d,i)}${o.multi?'white-space:pre-line':''}">${esc(c[id])}</${tag}>`},
  media:(blk,id)=>{const ch=S[blk].d[id],cc=S[blk].c[id];return`<div style="text-align:center;margin:${quadCss(ch.m)}"><span ${elAttr(id,(ch.bounce?'bounce':'')+' chv')} style="display:inline-flex;color:${colCss(ch.color)}">${cc.kind==='image'&&cc.img?`<img src="${esc(cc.img)}" alt="" style="width:${nz(ch.size)}px;height:${nz(ch.size)}px;object-fit:contain">`:sv(CHV[cc.kind==='image'?'chev':cc.icon],nz(ch.size,32))}</span></div>`},
  plate:(blk,id)=>{const e=EL[id],d=S[blk].d[id];if(!e.o.wraps)return'';const inner=renderEls(blk,e.o.wraps);return d.on?`<div ${elAttr(id)} style="${plateCss(d)}">${inner}</div>`:inner},
- list:(blk,id)=>{const e=EL[id],L=S[blk].c[id],d=S[blk].d[id],pl=S[blk].d[e.o.card],i=DI(),P=`${blk}.c.${id}`;
-  return`<div ${elAttr(id,'grid')} style="grid-template-columns:repeat(${Math.max(1,nz(d.cols[i],1))},minmax(0,1fr));gap:${nz(d.gap)}px">`+L.map(x=>{const ic=x.d.icon;
-   return`<div class="card el ${S.sel===e.o.card?'sel':''} ${S.selItem===x.id?'itemsel':''}" data-el="${e.o.card}" data-label="${EL[e.o.card].label}" data-item="${x.id}" data-list="${P}" style="${plateCss(pl,true)}${pl.on&&x.d.useBg?`background:${colCss(x.d.bg)};`:''}color:${colCss(d.color)};font-size:${nz(d.size,14)}px;font-weight:600"><span class="gl" data-part="img" title="Изображение элемента" style="width:${nz(d.icon,40)}px;height:${nz(d.icon,40)}px;color:${colCss(ic)};background:${colCss(ic,12)}">${x.img?`<img src="${esc(x.img)}" alt="">`:glyph(x.glyph,Math.round(nz(d.icon,40)*.5))}</span><span data-part="name" title="Название элемента">${esc(x.name)}</span></div>`}).join('')+'</div>'}
+ list:(blk,id)=>{const e=EL[id],L=S[blk].c[id],d=S[blk].d[id],card=e.o.card,pl=S[blk].d[card],i=DI(),P=`${blk}.c.${id}`,parts=(e.o.parts||[]);
+  const byKey={};parts.forEach(pid=>byKey[EL[pid].o.item]=pid);
+  const partEl=(pid,inner,extra='')=>{const pe=EL[pid],dk=pe.o.item;const hidden=visGhost(`${blk}.d.${pid}.vis`,i);const itsel=S.selItem!=null&&S.part===pid;
+   return inner(hidden,itsel)};
+  return`<div ${elAttr(id,'grid')} style="grid-template-columns:repeat(${Math.max(1,nz(d.cols[i],1))},minmax(0,1fr));column-gap:${nz(d.gapX)}px;row-gap:${nz(d.gapY)}px">`+L.map((x,idx)=>{
+   const lp=`${P}.${idx}`;
+   let inner='';
+   for(const pid of parts){const pe=EL[pid];
+    if(pe.type==='media'){const m=S[blk].d[pid],ru=m.radiusUnit==='%'?'%':'px';const bgc=x.d.image.useBg?x.d.image.bg:m.bg;
+     inner+=`<div style="display:flex;justify-content:center;margin:${quadCss(m.m)}"><span class="el part${visGhost(`${blk}.d.${pid}.vis`,i)}${S.sub===pid||S.sel===pid?' sel':''}" data-part-el="${pid}" data-label="${pe.label}" style="display:inline-flex;align-items:center;justify-content:center;overflow:hidden;width:${nz(m.w,64)}px;height:${nz(m.h,64)}px;border-radius:${nz(m.radius)}${ru};background:${colCss(bgc)};border:${borderCss(m.border)};box-shadow:${shadowCss(m.sh)};color:#1F6F8B">${m.kind==='image'&&x.img?`<img src="${esc(x.img)}" alt="" style="width:100%;height:100%;object-fit:${m.fit};object-position:${nz(m.pos[0],50)}% ${nz(m.pos[1],50)}%;pointer-events:none">`:glyph(x.glyph,Math.round(Math.min(nz(m.w,64),nz(m.h,64))*.5))}</span></div>`}
+    else{const t=S[blk].d[pid],key=pe.o.item;inner+=`<div class="el part${visGhost(`${blk}.d.${pid}.vis`,i)}${S.sub===pid||S.sel===pid?' sel':''}" data-part-el="${pid}" data-label="${pe.label}" style="${ttext(t,i)}">${esc(x[key])}</div>`}}
+   const cvis=visGhost(`${blk}.d.${card}.vis`,i);
+   return`<div class="card el${cvis} ${S.sub===card||S.sel===card?'sel':''} ${S.selItem===x.id&&!S.part?'itemsel':''}" data-el="${card}" data-label="${EL[card].label}" data-item="${x.id}" data-list="${P}" data-idx="${idx}" style="${plateCss(pl,true)}padding:${quadCss(d.pad)};${pl.on&&x.d.card.useBg?`background:${colCss(x.d.card.bg)};`:''}display:flex;flex-direction:column;align-items:center;justify-content:flex-start">${inner}</div>`}).join('')+'</div>'}
 };
 function topIds(blk){const hid=new Set();BLOCKS[blk].els.forEach(([id,t,l,o])=>{if(o&&o.wraps)o.wraps.forEach(w=>hid.add(w));if(o&&o.inner)hid.add(id)});return BLOCKS[blk].els.map(e=>e[0]).filter(i=>!hid.has(i))}
 function renderEls(blk,ids){let o='';const ta=(BLOCKS[blk].els.find(e=>e[1]==='text')||[])[0];
@@ -506,19 +572,20 @@ const DL={d:'Компьютер · на всю ширину',t:'Планшет �
 function setDevice(d){S.device=d;$$('#devsw button').forEach(b=>b.classList.toggle('on',b.dataset.dev===d));$('#devlbl').textContent=DL[d];renderPreview();const cur=DI();$$('[data-di]',panel).forEach(e=>e.classList.toggle('cur',+e.dataset.di===cur))}
 
 /* ============ navigation ============ */
-function openBlock(k,tab,openKey){S.selItem=null;S.cur=k;S.tab=tab;S.sel=null;S.open=openKey?{[openKey]:true}:(tab==='design'?{'d:block':true}:{});renderPanel(false);markSel();markActive();
+function openBlock(k,tab,openKey){S.selItem=null;S.sub=null;S.cur=k;S.tab=tab;S.sel=null;S.open=openKey?{[openKey]:true}:(tab==='design'?{'d:block':true}:{});renderPanel(false);markSel();markActive();
  if(openKey){const h=$(`[data-acc="${openKey}"]`,panel);h&&h.scrollIntoView({block:'start',behavior:'smooth'})}}
 function selectItem(blk,list,id,part){S.cur=blk;S.tab='content';S.sel=null;S.selItem=id;const lid=list.split('.').pop();S.open={['c:'+lid]:true};S.itemOpen=id;renderPanel(false);markSel();markActive();
  const li=$(`.li[data-id="${id}"]`,panel);if(li){li.scrollIntoView({block:'center',behavior:'smooth'});const f=part==='img'?$('[data-ip]',li):$('[data-p$=".name"]',li);f&&f.focus({preventScroll:true})}}
-function select(id){S.selItem=null;S.cur=EL[id].blk;S.tab='design';S.sel=id;S.open={['d:'+id]:true};renderPanel(false);markSel();markActive();
+function openSub(id){const e=EL[id];S.cur=e.blk;S.tab='design';S.sub=id;S.sel=null;S.part=null;renderPanel(false);markSel();markActive()}
+function select(id){S.selItem=null;S.sub=null;S.part=null;S.cur=EL[id].blk;S.tab='design';S.sel=id;S.open={['d:'+id]:true};renderPanel(false);markSel();markActive();
  const h=$(`[data-acc="d:${id}"]`,panel);h&&h.scrollIntoView({block:'start',behavior:'smooth'})}
 stage.addEventListener('click',e=>{
  if(e.target.closest('[contenteditable]'))return;
  const blk=e.target.closest('[data-blk]');if(!blk)return;const k=blk.dataset.blk;
  if(e.target.closest('.edit-blk')){openBlock(k,'content');return}
  if(e.target.closest('.edit-bg')){openBlock(k,'design','d:bg');return}
- const pt=e.target.closest('[data-part]');if(pt){const cd=pt.closest('[data-item]');selectItem(k,cd.dataset.list,+cd.dataset.item,pt.dataset.part);return}
- const el=e.target.closest('[data-el]');if(el){e.preventDefault();select(el.dataset.el);return}
+ const pe=e.target.closest('[data-part-el]');if(pe){openSub(pe.dataset.partEl);return}
+ const el=e.target.closest('[data-el]');if(el){e.preventDefault();const id=el.dataset.el;if(EL[id].o.inner&&parentList(id)){openSub(id);return}select(id);return}
  if(S.cur===k&&S.sel){S.sel=null;markSel();renderPanel()}
 });
 /* inline editing on the canvas */
@@ -532,25 +599,27 @@ stage.addEventListener('focusout',e=>{if(e.target.isContentEditable){e.target.re
 /* ============ panel events ============ */
 function act(a,x){const id=+x.dataset.id;
  if(a==='open')return openBlock(x.dataset.blk,'content');
- if(a==='close'){S.cur=null;S.sel=null;renderPanel(false);markSel();markActive();return}
+ if(a==='subback'){const pl=parentList(S.sub);S.sub=null;S.sel=pl;S.open=pl?{['d:'+pl]:true}:{};renderPanel(false);markSel();return}
+ if(a==='close'){S.cur=null;S.sel=null;S.sub=null;renderPanel(false);markSel();markActive();return}
  if(a==='toblock'){S.sel=null;S.open={'d:block':true};renderPanel(false);markSel();return}
  if(a==='goto')return select(x.dataset.el);
  if(a==='reset'){const k=S.cur,old=clone(S[k].d);S[k].d=clone(DEF[k].d);BLOCKS[k].els.filter(e=>e[1]==='list').forEach(e=>S[k].c[e[0]].forEach(x=>x.d=IDS()));renderPanel();changed();toast('Дизайн блока сброшен','Отменить',()=>{S[k].d=old;renderPanel();changed()});return}
  if(a==='goto-list'){const e=EL[x.dataset.el];S.cur=e.blk;S.tab='content';S.sel=null;S.open={['c:'+e.id]:true};renderPanel(false);markSel();return}
  const LP=x.dataset.list,L=getp(LP);
  if(a==='item-open'){S.itemOpen=S.itemOpen===id?null:id;S.selItem=S.itemOpen;renderPanel();markSel();return}
- if(a==='item-add'){const n={id:++uid,name:'Новый партнёр '+(L.length+1),glyph:'star',link:'',newtab:false,img:'',d:IDS()};L.push(n);S.itemOpen=n.id;renderPanel();changed();const pb=$('.pbody',panel);pb.scrollTop=pb.scrollHeight;return}
+ if(a==='item-add'){const n={id:++uid,name:'Новый партнёр '+(L.length+1),role:'',text:'',glyph:'star',link:'',newtab:false,img:'',d:IDS()};L.push(n);S.itemOpen=n.id;renderPanel();changed();const pb=$('.pbody',panel);pb.scrollTop=pb.scrollHeight;return}
  if(a==='item-del'){const i=L.findIndex(v=>v.id===id);L.splice(i,1);S.itemOpen=null;S.selItem=null;renderPanel();changed();return}
  if(a==='item-dup'){const i=L.findIndex(v=>v.id===id),n=Object.assign(clone(L[i]),{id:++uid});n.name+=' (копия)';L.splice(i+1,0,n);S.itemOpen=n.id;renderPanel();changed()}
 }
 panel.addEventListener('click',e=>{const t=e.target;let x;
- if(x=t.closest('[data-tab]')){S.tab=x.dataset.tab;renderPanel(false);return}
+ if(x=t.closest('[data-tab]')){S.tab=x.dataset.tab;S.sub=null;renderPanel(false);return}
  if(x=t.closest('[data-tacc]')){const k=x.dataset.tacc;S.open[k]=!S.open[k];renderPanel();return}
  if(x=t.closest('[data-seg]')){const p=x.dataset.seg;setp(p,JSON.parse(x.dataset.v));if(p.endsWith('.glyph'))setp(p.replace(/glyph$/,'img'),'');renderPanel();changed();if(p.startsWith('bst.'))markSel();return}
  if(x=t.closest('[data-tog]')){const p=x.dataset.tog;setp(p,!getp(p));renderPanel();changed();return}
  if(x=t.closest('[data-sw]')){openColor(x.dataset.sw,x);return}
  if(x=t.closest('[data-ip]')){openImg(x.dataset.ip,x);return}
  if(x=t.closest('[data-clear]')){setp(x.dataset.clear,'');renderPanel();changed();return}
+ if(x=t.closest('[data-sub]')){openSub(x.dataset.sub);return}
  if(x=t.closest('[data-act]'))act(x.dataset.act,x);
 });
 function syncAll(except){$$('[data-allof]',panel).forEach(i=>{if(i===except)return;const a=getp(i.dataset.allof),same=a.every(v=>nz(v)===nz(a[0]));i.value=same?nz(a[0]):'';const u=i.nextElementSibling;if(u)u.textContent=same?'px':''})}
@@ -625,7 +694,7 @@ $('#devsw').addEventListener('click',e=>{const b=e.target.closest('[data-dev]');
 $$('#devsw button').forEach((b,i)=>b.innerHTML=[I.mon,I.tab,I.pho][i]);
 const TN={text:'Текст',button:'Кнопка',media:'Медиа',list:'Список',plate:'Подложка'};
 $('#schema').textContent=JSON.stringify(Object.fromEntries(Object.entries(BLOCKS).map(([k,b])=>[k+' ('+b.name+')',b.els.map(e=>TN[e[1]]+' «'+e[2]+'»'+(e[3]&&e[3].wraps?' — оборачивает: '+e[3].wraps.join(', '):'')+(e[3]&&e[3].card?' — карточка: '+e[3].card:''))])),null,1);
-$('#types').innerHTML=Object.entries({'Текст':'шрифт, начертание, размер/интервалы ×3 устройства, цвет, выравнивание, отступы, видимость','Кнопка':'всё из «Текст» + радиус, ширина, высота, отступы, «Обычное / При наведении», ссылка, цель','Медиа':'иконка или изображение, размер, цвет, анимация, ссылка','Список':'элементы с «+ Добавить элемент», порядок, у каждого — название, ссылка, картинка, оформление; колонки и зазоры','Подложка':'заливка, радиус, граница, тень, отступы, ширина','Блок':'высота, ширина, отступы, видимость, фон (цвет, градиент, картинка, видео)'}).map(([k,v])=>`<li><b>${k}</b>: ${v}</li>`).join('');
+$('#types').innerHTML=Object.entries({'Текст':'шрифт, начертание, размер/интервалы ×3 устройства, цвет, выравнивание, отступы, видимость','Кнопка':'всё из «Текст» + радиус, ширина, высота, отступы, «Обычное / При наведении», ссылка, цель','Медиа':'шеврон: иконка/размер/цвет/анимация; изображение в карточке: иконка или фото, радиус (px или %), ширина, высота, внешний отступ, масштабирование, позиция, цвет фона, граница, тень','Список':'(уровень списка) количество элементов в ряд ×3 устройства, отступы сбоку и снизу у элемента, внутренний отступ у элементов; внутри карточки — элементы: изображение (Медиа), текст, имя, должность (Текст), сама карточка (Подложка)','Подложка':'видимость, заливка (цвет или градиент), радиус, высота, внутренние отступы, «Граница контейнера» (цвет, толщина, стиль), «Тень контейнера» (цвет, X, Y, размытие, распространение), ширина','Блок':'высота, ширина, отступы, видимость, фон (цвет, градиент, картинка, видео)'}).map(([k,v])=>`<li><b>${k}</b>: ${v}</li>`).join('');
 $('#noteX').onclick=()=>$('#note').hidden=true;
 renderPanel(false);renderPreview();
 window.__S=S;
