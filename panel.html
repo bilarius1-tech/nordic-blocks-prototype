@@ -320,7 +320,7 @@ function mk(){
   c:{title:'Помогаем тем, кто рядом',sub:'Фонд «Тёплый дом» уже восемь лет поддерживает семьи, которым нужна помощь: еда, жильё и забота.\nПрисоединяйтесь — вместе мы можем больше.',
      b1:{text:'Помочь сейчас',action:'url',vals:VALS({url:'https://example.org/donate'}),newtab:false,goal:'click_help'},
      b2:{text:'О фонде',action:'anchor',vals:VALS({anchor:'#about'}),newtab:false,goal:''},
-     chev:{kind:'icon',icon:'chev',img:'',url:'#next'},tag:'h1',alt:'Волонтёры фонда',cls:'',anchor:'top'},
+     chev:{kind:'icon',icon:'chev',img:'',url:'#next',alt:'',decorative:true},tag:'h1',alt:'Волонтёры фонда',cls:'',anchor:'top'},
   d:{hplate:PL(false,{color:C('#000000',45),radius:20,pad:[32,40,32,40],w:780}),block:{hmode:'screen',hpx:560,width:960,pad:[110,24,110,24],vis:[true,true,true]},
      bg:Object.assign(BGD('image',C('#14213D')),{}),
      title:T([56,44,34],[64,52,40],700,C('#FFFFFF'),'center',[0,0,18,0]),
@@ -332,10 +332,10 @@ function mk(){
  hero.d.b2.n.bg=C('#FFFFFF',0);
  const logos={
   c:{ltitle:'Нас поддерживают',lsub:'Организации и люди, которые помогают нам помогать другим.',tag:'h2',items:[
-     {id:1,name:'Фонд «Добрые люди»',role:'Учредитель проекта',text:'Помогают продуктами для семей в трудной ситуации.',glyph:'heart',link:'https://example.org/1',newtab:true,img:'',d:IDS()},
-     {id:2,name:'Городская библиотека',role:'Образование',text:'Передают фонду книги и проводят встречи для детей.',glyph:'book',link:'',newtab:false,img:'',d:IDS()},
-     {id:3,name:'Эко-центр «Лист»',role:'Экология',text:'Организуют субботники и уроки о природе.',glyph:'leaf',link:'',newtab:false,img:'',d:IDS()},
-     {id:4,name:'Клуб волонтёров',role:'Волонтёрство',text:'Приезжают на выезды и помогают в приюте.',glyph:'users',link:'',newtab:false,img:'',d:IDS()}],cls:'',anchor:'partners',alt:''},
+     {id:1,name:'Фонд «Добрые люди»',role:'Учредитель проекта',text:'Помогают продуктами для семей в трудной ситуации.',glyph:'heart',link:'https://example.org/1',newtab:true,img:'',alt:'',decorative:true,d:IDS()},
+     {id:2,name:'Городская библиотека',role:'Образование',text:'Передают фонду книги и проводят встречи для детей.',glyph:'book',link:'',newtab:false,img:'',alt:'',decorative:true,d:IDS()},
+     {id:3,name:'Эко-центр «Лист»',role:'Экология',text:'Организуют субботники и уроки о природе.',glyph:'leaf',link:'',newtab:false,img:'',alt:'',decorative:true,d:IDS()},
+     {id:4,name:'Клуб волонтёров',role:'Волонтёрство',text:'Приезжают на выезды и помогают в приюте.',glyph:'users',link:'',newtab:false,img:'',alt:'',decorative:true,d:IDS()}],cls:'',anchor:'partners',alt:''},
   d:{block:{hmode:'auto',hpx:400,width:960,pad:[72,24,72,24],vis:[true,true,true]},
      bg:BGD('color',C('#F4F1EA')),
      ltitle:T([32,28,24],[40,36,30],700,C('#14213D'),'center',[0,0,12,0]),
@@ -388,19 +388,22 @@ function contentLink(b,k){const A_=ACT[b.action]||ACT.url;let f='';
  return f}
 function btnContent(id){const k=`${S.cur}.c.${id}`,b=getp(k);
  return contentLink(b,k)+stk('Цель в метрике',txt(`${k}.goal`,'например, click_help'))+`<div class="hint">Событие уйдёт в Яндекс.Метрику при нажатии.</div><button class="link" data-act="goto" data-el="${id}">Настроить оформление кнопки →</button>`}
+const ALT_HINT='<div class="hint">Описание картинки для поисковиков и незрячих</div>';
+function altFields(k,isIcon){let h=stk('Alt-текст',txt(k+'.alt'))+ALT_HINT;if(isIcon)h+=row('Декоративная (alt не нужен)',tgl(k+'.decorative'));return h}
 function mediaContent(id){const k=`${S.cur}.c.${id}`,c=getp(k);let f=row('Вид',seg(`${k}.kind`,[['icon','Иконка'],['image','Изображение']]));
  if(c.kind==='icon')f+=`<div class="stk"><label>Иконка</label><div class="glyphs">${Object.keys(CHV).map(n=>`<button type="button" data-seg="${k}.icon" data-v='"${n}"' class="${c.icon===n?'on':''}" title="${n}">${sv(CHV[n],20)}</button>`).join('')}</div></div>`;
  else f+=stk('Изображение',imgp(`${k}.img`));
+ f+=altFields(k,c.kind==='icon');
  f+=stk('Ссылка (например, якорь следующего блока)',txt(`${k}.url`,'#next'));
  return f+`<button class="link" data-act="goto" data-el="${id}">Настроить оформление →</button>`}
-function seoBody(){const has=BLOCKS[S.cur].els.some(e=>e[3]&&e[3].tag);return (has?row('Тег для заголовка',sel(`${S.cur}.c.tag`,[['h1','h1'],['h2','h2'],['h3','h3'],['div','div']])):'')+stk('Alt фонового изображения',txt(`${S.cur}.c.alt`,'Что изображено на фоне'))}
+function seoBody(){const has=BLOCKS[S.cur].els.some(e=>e[3]&&e[3].tag);return (has?row('Тег для заголовка',sel(`${S.cur}.c.tag`,[['h1','h1'],['h2','h2'],['h3','h3'],['div','div']])):'')}
 function advBody(){return stk('CSS-класс',txt(`${S.cur}.c.cls`,'Укажите имя класса'))+stk('Якорь блока (id)',txt(`${S.cur}.c.anchor`,'например, about'))+`<div class="hint">Ссылка на блок: #${esc(getp(S.cur+'.c.anchor')||'якорь')}</div>`}
 function listContent(id){const P=`${S.cur}.c.${id}`,items=getp(P),e=EL[id],parts=e.o.parts||[],card=e.o.card;
  const partKeys={};
  parts.forEach(pid=>{partKeys[EL[pid].o.item]=pid});
  return`<div class="list">${items.map((it,i)=>{const o=S.itemOpen===it.id,k=`${P}.${i}`;
   return`<div class="li ${o?'open':''}" data-id="${it.id}" data-list="${P}"><div class="lih"><span class="grip" data-grip title="Перетащить">${I.grip}</span><span class="thumb">${it.img?`<img src="${esc(it.img)}" alt="">`:glyph(it.glyph,18)}</span><span class="liname">${i+1}. ${esc(it.name)}</span><button type="button" data-act="item-open" data-id="${it.id}" data-list="${P}" title="Настройки элемента">${I.gear}</button></div>${o?`<div class="lib">
-${partKeys.image?`<div class="sub">Изображение</div><div class="stk"><label>Иконка</label><div class="glyphs">${Object.keys(GLY).map(g=>`<button type="button" data-seg="${k}.glyph" data-v='"${g}"' class="${it.glyph===g&&!it.img?'on':''}">${glyph(g,18)}</button>`).join('')}</div></div>${stk('Или своё изображение',imgp(k+'.img'))}`:''}
+${partKeys.image?`<div class="sub">Изображение</div><div class="stk"><label>Иконка</label><div class="glyphs">${Object.keys(GLY).map(g=>`<button type="button" data-seg="${k}.glyph" data-v='"${g}"' class="${it.glyph===g&&!it.img?'on':''}">${glyph(g,18)}</button>`).join('')}</div></div>${stk('Или своё изображение',imgp(k+'.img'))}${altFields(k,!it.img&&S[S.cur].d.iimage.kind!=='image')}`:''}
 ${partKeys.text?`<div class="sub">Текст</div>${stk('',area(k+'.text',3))}`:''}
 ${partKeys.name?`<div class="sub">Имя / название</div>${stk('',txt(k+'.name'))}`:''}
 ${partKeys.role?`<div class="sub">Должность</div>${stk('',txt(k+'.role'))}`:''}
@@ -538,7 +541,7 @@ function btnHtml(blk,id){const b=S[blk].d[id],c=S[blk].c[id],i=DI(),sh=s=>s.on?`
 /* один генератор превью для всех блоков: рисует элементы по схеме BLOCKS через TYPES[type].render */
 const RENDER={
  text:(blk,id)=>{const o=EL[id].o,d=S[blk].d[id],c=S[blk].c,tag=o.tag?c.tag:'div',i=DI();return`<${tag} ${elAttr(id)} style="${ttext(d,i)}${o.multi?'white-space:pre-line':''}">${esc(c[id])}</${tag}>`},
- media:(blk,id)=>{const ch=S[blk].d[id],cc=S[blk].c[id];return`<div style="text-align:center;margin:${quadCss(ch.m)}"><span ${elAttr(id,(ch.bounce?'bounce':'')+' chv')} style="display:inline-flex;color:${colCss(ch.color)}">${cc.kind==='image'&&cc.img?`<img src="${esc(cc.img)}" alt="" style="width:${nz(ch.size)}px;height:${nz(ch.size)}px;object-fit:contain">`:sv(CHV[cc.kind==='image'?'chev':cc.icon],nz(ch.size,32))}</span></div>`},
+ media:(blk,id)=>{const ch=S[blk].d[id],cc=S[blk].c[id];return`<div style="text-align:center;margin:${quadCss(ch.m)}"><span ${elAttr(id,(ch.bounce?'bounce':'')+' chv')} style="display:inline-flex;color:${colCss(ch.color)}"${cc.kind==='image'&&cc.img?'':(cc.decorative!==false?' aria-hidden="true"':` role="img" aria-label="${esc(cc.alt||'')}"`)}>${cc.kind==='image'&&cc.img?`<img src="${esc(cc.img)}" alt="${esc(cc.alt||'')}" style="width:${nz(ch.size)}px;height:${nz(ch.size)}px;object-fit:contain">`:sv(CHV[cc.kind==='image'?'chev':cc.icon],nz(ch.size,32))}</span></div>`},
  plate:(blk,id)=>{const e=EL[id],d=S[blk].d[id];if(!e.o.wraps)return'';const inner=renderEls(blk,e.o.wraps);return d.on?`<div ${elAttr(id)} style="${plateCss(d)}">${inner}</div>`:inner},
  list:(blk,id)=>{const e=EL[id],L=S[blk].c[id],d=S[blk].d[id],card=e.o.card,pl=S[blk].d[card],i=DI(),P=`${blk}.c.${id}`,parts=(e.o.parts||[]);
   const byKey={};parts.forEach(pid=>byKey[EL[pid].o.item]=pid);
@@ -549,7 +552,7 @@ const RENDER={
    let inner='';
    for(const pid of parts){const pe=EL[pid];
     if(pe.type==='media'){const m=S[blk].d[pid],ru=m.radiusUnit==='%'?'%':'px';const bgc=x.d.image.useBg?x.d.image.bg:m.bg;
-     inner+=`<div style="display:flex;justify-content:center;margin:${quadCss(m.m)}"><span class="el part${visGhost(`${blk}.d.${pid}.vis`,i)}${S.sub===pid||S.sel===pid?' sel':''}" data-part-el="${pid}" data-label="${pe.label}" style="display:inline-flex;align-items:center;justify-content:center;overflow:hidden;width:${nz(m.w,64)}px;height:${nz(m.h,64)}px;border-radius:${nz(m.radius)}${ru};background:${colCss(bgc)};border:${borderCss(m.border)};box-shadow:${shadowCss(m.sh)};color:#1F6F8B">${m.kind==='image'&&x.img?`<img src="${esc(x.img)}" alt="" style="width:100%;height:100%;object-fit:${m.fit};object-position:${nz(m.pos[0],50)}% ${nz(m.pos[1],50)}%;pointer-events:none">`:glyph(x.glyph,Math.round(Math.min(nz(m.w,64),nz(m.h,64))*.5))}</span></div>`}
+     inner+=`<div style="display:flex;justify-content:center;margin:${quadCss(m.m)}"><span class="el part${visGhost(`${blk}.d.${pid}.vis`,i)}${S.sub===pid||S.sel===pid?' sel':''}" data-part-el="${pid}" data-label="${pe.label}" style="display:inline-flex;align-items:center;justify-content:center;overflow:hidden;width:${nz(m.w,64)}px;height:${nz(m.h,64)}px;border-radius:${nz(m.radius)}${ru};background:${colCss(bgc)};border:${borderCss(m.border)};box-shadow:${shadowCss(m.sh)};color:#1F6F8B"${x.img?'':(x.decorative?' aria-hidden="true"':` role="img" aria-label="${esc(x.alt||'')}"`)}>${x.img?`<img src="${esc(x.img)}" alt="${esc(x.alt||'')}" style="width:100%;height:100%;object-fit:${m.fit};object-position:${nz(m.pos[0],50)}% ${nz(m.pos[1],50)}%;pointer-events:none">`:glyph(x.glyph,Math.round(Math.min(nz(m.w,64),nz(m.h,64))*.5))}</span></div>`}
     else{const t=S[blk].d[pid],key=pe.o.item;inner+=`<div class="el part${visGhost(`${blk}.d.${pid}.vis`,i)}${S.sub===pid||S.sel===pid?' sel':''}" data-part-el="${pid}" data-label="${pe.label}" style="${ttext(t,i)}">${esc(x[key])}</div>`}}
    const cvis=visGhost(`${blk}.d.${card}.vis`,i);
    return`<div class="card el${cvis} ${S.sub===card||S.sel===card?'sel':''} ${S.selItem===x.id&&!S.part?'itemsel':''}" data-el="${card}" data-label="${EL[card].label}" data-item="${x.id}" data-list="${P}" data-idx="${idx}" style="${plateCss(pl,true)}padding:${quadCss(d.pad)};${pl.on&&x.d.card.useBg?`background:${colCss(x.d.card.bg)};`:''}display:flex;flex-direction:column;align-items:center;justify-content:flex-start">${inner}</div>`}).join('')+'</div>'}
@@ -607,7 +610,7 @@ function act(a,x){const id=+x.dataset.id;
  if(a==='goto-list'){const e=EL[x.dataset.el];S.cur=e.blk;S.tab='content';S.sel=null;S.open={['c:'+e.id]:true};renderPanel(false);markSel();return}
  const LP=x.dataset.list,L=getp(LP);
  if(a==='item-open'){S.itemOpen=S.itemOpen===id?null:id;S.selItem=S.itemOpen;renderPanel();markSel();return}
- if(a==='item-add'){const n={id:++uid,name:'Новый партнёр '+(L.length+1),role:'',text:'',glyph:'star',link:'',newtab:false,img:'',d:IDS()};L.push(n);S.itemOpen=n.id;renderPanel();changed();const pb=$('.pbody',panel);pb.scrollTop=pb.scrollHeight;return}
+ if(a==='item-add'){const n={id:++uid,name:'Новый партнёр '+(L.length+1),role:'',text:'',glyph:'star',link:'',newtab:false,img:'',alt:'',decorative:true,d:IDS()};L.push(n);S.itemOpen=n.id;renderPanel();changed();const pb=$('.pbody',panel);pb.scrollTop=pb.scrollHeight;return}
  if(a==='item-del'){const i=L.findIndex(v=>v.id===id);L.splice(i,1);S.itemOpen=null;S.selItem=null;renderPanel();changed();return}
  if(a==='item-dup'){const i=L.findIndex(v=>v.id===id),n=Object.assign(clone(L[i]),{id:++uid});n.name+=' (копия)';L.splice(i+1,0,n);S.itemOpen=n.id;renderPanel();changed()}
 }
